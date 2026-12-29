@@ -22,7 +22,10 @@ Les services ne lisent jamais directement les bases des autres services. Les ré
 | 08 | Chat | Messages privés, canaux publics/privés, adhésion et chat projet | [08-chat-messaging.md](08-chat-messaging.md) |
 | 09 | Réunions | Planification, rejoindre audio/vidéo, partage écran, quitter/terminer | [09-meetings-calls.md](09-meetings-calls.md) |
 | 10 | Scrum & notifications | Événements Scrum, publication/consommation RabbitMQ, lecture notification | [10-scrum-events-notifications.md](10-scrum-events-notifications.md) |
-| 11 | Administration & sécurité | Retrait employé, gestion Master Admin, refus cross-tenant | [11-membership-admin-security.md](11-membership-admin-security.md) |\n| 12 | Profil utilisateur | Consultation/modification profil, changement mot de passe | [12-user-profile.md](12-user-profile.md) |\n| 13 | Membres & rôles | Liste membres, changement rôle, départ volontaire | [13-organization-members-roles.md](13-organization-members-roles.md) |\n| 14 | Messages & préférences | Messages de canal, historique/lecture, préférences notification | [14-channel-messages-preferences.md](14-channel-messages-preferences.md) |
+| 11 | Administration & sécurité | Retrait employé, gestion Master Admin, refus cross-tenant | [11-membership-admin-security.md](11-membership-admin-security.md) |
+| 12 | Profil utilisateur | Consultation/modification profil, changement mot de passe | [12-user-profile.md](12-user-profile.md) |
+| 13 | Membres & rôles | Liste membres, changement rôle, départ volontaire | [13-organization-members-roles.md](13-organization-members-roles.md) |
+| 14 | Messages & préférences | Messages de canal, historique/lecture, préférences notification | [14-channel-messages-preferences.md](14-channel-messages-preferences.md) |
 
 ## 3. Règles communes représentées
 
