@@ -53,7 +53,11 @@ Les modèles logiques et les tables sont documentés dans [MLD par microservice]
 
 Chaque service est propriétaire de ses données. Il n'existe aucune clé étrangère entre bases de microservices ; les UUID d'autres services sont des références externes validées par API ou événements.
 
-## 5. Séquences métier à couvrir
+## 5. Séquences détaillées
+
+Le catalogue complet des scénarios et les diagrammes de séquence détaillés sont disponibles dans [Sequence Diagrams](sequence/README.md). Il couvre l'authentification, les organisations, les invitations, les projets, Scrum, les tâches, le chat, les réunions, les notifications et l'administration.
+
+## 6. Séquences métier à couvrir
 
 ### Authentification
 1. Le client envoie les identifiants au Gateway.
@@ -76,12 +80,12 @@ Chaque service est propriétaire de ses données. Il n'existe aucune clé étran
 4. Chat émet le message aux seuls membres autorisés.
 5. Notification peut consommer MessageCreated selon les préférences.
 
-## 6. Règles UML
+## 7. Règles UML
 - include : flèche en pointillés du cas principal vers le cas inclus, obligatoire.
 - extend : flèche en pointillés du cas d'extension vers le cas de base, conditionnel.
 - Utiliser alt pour succès/échec, opt pour une étape facultative et loop pour répétition dans les séquences.
 - Une lifeline SMTP est un système externe, distinct de l'acteur Employee.
 - Les diagrammes de séquence montrent les interactions, pas toutes les méthodes des classes.
 
-## 7. Références au cahier des charges
+## 8. Références au cahier des charges
 Le cahier des charges décrit les organisations cibles et l'isolation multi-tenant (pages 3–4), les rôles et niveaux (page 4), les invitations et statuts (page 4), puis le périmètre V1 et les éléments hors périmètre (page 5). Il confirme aussi que le compte personnel reste distinct de l'appartenance à une organisation et que l'historique est conservé après retrait d'accès (page 4).
