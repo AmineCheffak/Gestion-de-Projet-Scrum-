@@ -1,20 +1,20 @@
 erDiagram
     USERS {
-        uuid id PK
-        varchar first_name
-        varchar last_name
-        varchar email UK
-        varchar password_hash
-        varchar status
-        timestamptz created_at
-        timestamptz updated_at
+        UUID id PK
+        VARCHAR first_name
+        VARCHAR last_name
+        VARCHAR email UK
+        VARCHAR password_hash
+        VARCHAR status
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
     }
     REFRESH_TOKENS {
-        uuid id PK
-        uuid user_id FK
-        varchar token_hash UK
-        timestamptz expires_at
-        timestamptz revoked_at
-        timestamptz created_at
+        UUID id PK
+        UUID user_id FK
+        VARCHAR token_hash UK
+        TIMESTAMPTZ expires_at
+        TIMESTAMPTZ revoked_at
+        TIMESTAMPTZ created_at
     }
     USERS ||--o{ REFRESH_TOKENS : owns
