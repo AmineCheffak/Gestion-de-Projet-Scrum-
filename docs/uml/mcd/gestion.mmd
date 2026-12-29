@@ -1,0 +1,38 @@
+erDiagram
+    ORGANIZATION {
+        UUID id PK
+        VARCHAR name
+        VARCHAR type
+        VARCHAR address
+        VARCHAR contact_email
+        VARCHAR phone
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+
+    MEMBERSHIP {
+        UUID id PK
+        UUID user_id "External Auth ID"
+        UUID organization_id FK
+        VARCHAR role
+        VARCHAR status
+        TIMESTAMPTZ joined_at
+        TIMESTAMPTZ ended_at
+        TIMESTAMPTZ created_at
+    }
+
+    INVITATION {
+        UUID id PK
+        UUID organization_id FK
+        UUID invited_by_user_id "External Auth ID"
+        VARCHAR email
+        VARCHAR proposed_role
+        VARCHAR token_hash UK
+        VARCHAR status
+        TIMESTAMPTZ expires_at
+        TIMESTAMPTZ accepted_at
+        TIMESTAMPTZ created_at
+    }
+
+    ORGANIZATION ||--o{ MEMBERSHIP : has
+    ORGANIZATION ||--o{ INVITATION : sends
