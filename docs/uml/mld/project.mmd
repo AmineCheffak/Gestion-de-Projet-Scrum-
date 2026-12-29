@@ -1,0 +1,67 @@
+erDiagram
+    PROJECTS {
+        uuid id PK
+        uuid organization_id
+        varchar name
+        text description
+        varchar status
+        date start_date
+        date end_date
+        uuid created_by_user_id
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    PROJECT_MEMBERS {
+        uuid id PK
+        uuid project_id FK
+        uuid user_id
+        varchar project_role
+        timestamptz joined_at
+    }
+    SPRINTS {
+        uuid id PK
+        uuid project_id FK
+        varchar name
+        text goal
+        date start_date
+        date end_date
+        varchar status
+        timestamptz created_at
+    }
+    BACKLOG_ITEMS {
+        uuid id PK
+        uuid project_id FK
+        varchar title
+        text description
+        varchar item_type
+        varchar status
+        varchar priority
+        uuid assigned_to_user_id
+        uuid created_by_user_id
+        date due_date
+        integer product_backlog_order
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    SPRINT_BACKLOG_ITEMS {
+        uuid id PK
+        uuid sprint_id FK
+        uuid backlog_item_id FK
+        integer position
+        timestamptz added_at
+    }
+    TASK_HISTORY {
+        uuid id PK
+        uuid backlog_item_id FK
+        uuid changed_by_user_id
+        varchar old_status
+        varchar new_status
+        text change_note
+        timestamptz changed_at
+    }
+    PROJECTS ||--o{ PROJECT_MEMBERS : includes
+    PROJECTS ||--o{ SPRINTS : plans
+    PROJECTS ||--o{ BACKLOG_ITEMS : owns
+    SPRINTS ||--o{ SPRINT_BACKLOG_ITEMS : contains
+    BACKLOG_ITEMS ||--o{ SPRINT_BACKLOG_ITEMS : scheduled_as
+    BACKLOG_ITEMS ||--o{ TASK_HISTORY : tracks
