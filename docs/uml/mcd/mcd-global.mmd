@@ -179,6 +179,16 @@ erDiagram
         DATETIME deleted_at
     }
 
+    ATTACHMENT {
+        UUID id PK
+        UUID message_id
+        STRING file_name
+        STRING object_key
+        STRING mime_type
+        BIGINT size_bytes
+        DATETIME uploaded_at
+    }
+
     %% =========================
     %% MEETING SERVICE
     %% =========================
@@ -260,6 +270,7 @@ erDiagram
     CONVERSATION o|--o{ MESSAGE : contains
     CHANNEL o|--o{ MESSAGE : contains
     USER ||--o{ MESSAGE : sends
+    MESSAGE ||--o{ ATTACHMENT : has
 
     PROJECT ||--o{ MEETING : schedules
     USER ||--o{ MEETING : organizes
