@@ -7,6 +7,13 @@ erDiagram
         STRING account_status
         DATETIME created_at
     }
+    REFRESH_TOKEN {
+        UUID id
+        STRING token_hash
+        DATETIME expires_at
+        DATETIME revoked_at
+        DATETIME created_at
+    }
     ORGANIZATION {
         UUID id
         STRING name
@@ -142,7 +149,7 @@ erDiagram
         DATETIME updated_at
     }
 
-    USER ||--o{ MEMBERSHIP : belongs_through
+    USER ||--o{ REFRESH_TOKEN : owns\n    USER ||--o{ MEMBERSHIP : belongs_through
     ORGANIZATION ||--o{ MEMBERSHIP : has_members
     ORGANIZATION ||--o{ INVITATION : sends
     USER ||--o{ INVITATION : creates
