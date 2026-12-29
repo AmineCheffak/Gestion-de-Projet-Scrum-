@@ -209,5 +209,11 @@ En local, Docker Compose peut lancer Gateway, services, PostgreSQL, Redis, Rabbi
 - stratégie WebSocket derrière Gateway/Nginx ;
 - déploiement et observabilité.
 
-## 12. État d'avancement
+## 12. Modèle de données par service
+
+Les MLD PostgreSQL proposés sont versionnés dans [docs/uml/mld](../uml/mld/README.md). Les tables sont séparées par propriétaire de données : Auth (identité), Gestion (organisations/adhésions/invitations), Project (projets/Scrum), Chat (conversations/canaux/messages), Meeting et Notification. Aucun FK ne traverse une frontière de microservice. Les UUID externes sont validés via API interne ou événements.
+
+Le modèle V1 ne comprend pas Payment : le cahier des charges exclut les abonnements et offres commerciales (§1.8, page 5). Les services Meeting et Notification gardent une technologie à confirmer ; la répartition Spring Boot/Express.js n'est pas considérée comme une décision finale pour ces deux services.
+
+## 13. État d'avancement
 Ce document décrit l'architecture cible. Les services, routes, TTL, événements et composants ne seront marqués comme réalisés qu'après implémentation et tests.
