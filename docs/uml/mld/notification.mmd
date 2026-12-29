@@ -1,19 +1,20 @@
 erDiagram
     NOTIFICATIONS {
-        uuid id PK
-        uuid recipient_user_id
-        varchar type
-        varchar title
-        text message
-        jsonb payload
-        boolean is_read
-        timestamptz read_at
-        timestamptz created_at
+        UUID id PK
+        UUID recipient_user_id "External Auth ID"
+        VARCHAR type
+        VARCHAR title
+        TEXT message
+        JSONB payload
+        VARCHAR source_event_id
+        BOOLEAN is_read
+        TIMESTAMPTZ read_at
+        TIMESTAMPTZ created_at
     }
     NOTIFICATION_PREFERENCES {
-        uuid id PK
-        uuid user_id UK
-        boolean email_enabled
-        boolean in_app_enabled
-        timestamptz updated_at
+        UUID id PK
+        UUID user_id UK "External Auth ID"
+        BOOLEAN email_enabled
+        BOOLEAN in_app_enabled
+        TIMESTAMPTZ updated_at
     }
