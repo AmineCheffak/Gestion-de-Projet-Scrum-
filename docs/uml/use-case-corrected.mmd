@@ -1,6 +1,7 @@
 flowchart LR
     MA[Master Admin]
-    CA[Company Admin / Scrum Master]
+    CA[Company Admin]
+    SM[Scrum Master]
     PO[Product Owner]
     DEV[Developer / Employee]
     subgraph APP[Plateforme collaborative Scrum]
@@ -28,13 +29,13 @@ flowchart LR
     MA --- UC1
     MA --- UC2
     CA --- UC3
-    CA --- UC4
+    SM --- UC4
+    SM --- UC8
     PO --- UC8
-    CA --- UC8
     PO --- UC9
     PO --- UC10
     PO --- UC11
-    CA --- UC11
+    SM --- UC11
     DEV --- UC5
     DEV --- UC6
     DEV --- UC7
