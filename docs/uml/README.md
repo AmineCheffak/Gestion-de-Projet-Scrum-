@@ -40,11 +40,21 @@ Corrections :
 
 ## 4. MCD global et dictionnaire de données
 
-Le **MCD global** décrit les entités métier et leurs associations à l'échelle de toute la plateforme :
+Le **MCD global** et les six **MCD par microservice** décrivent les entités métier et leurs associations :
+- [Index des MCD par service](mcd/README.md)
 - [MCD global — diagramme Mermaid](mcd/mcd-global.mmd)
-- [Dictionnaire de données — description des attributs, règles et cardinalités](mcd/dictionnaire-donnees.md)
+- [Dictionnaire de données — attributs, règles et cardinalités](mcd/dictionnaire-donnees.md)
 
-Le modèle couvre Auth, Gestion, Project, Chat, Meeting et Notification. Payment est exclu de la V1 conformément au cahier des charges. Les fichiers avancés restent à confirmer. Le MCD est conceptuel ; les détails de types et de contraintes techniques sont définis dans les MLD propres à chaque microservice.
+| Service | MCD |
+|---|---|
+| Auth | [auth.mmd](mcd/auth.mmd) |
+| Gestion | [gestion.mmd](mcd/gestion.mmd) |
+| Project | [project.mmd](mcd/project.mmd) |
+| Chat | [chat.mmd](mcd/chat.mmd) |
+| Meeting | [meeting.mmd](mcd/meeting.mmd) |
+| Notification | [notification.mmd](mcd/notification.mmd) |
+
+Le modèle couvre Auth, Gestion, Project, Chat, Meeting et Notification. Payment est exclu de la V1 conformément au cahier des charges. Les diagrammes sont conceptuels ; les détails SQL, index et contraintes d'implémentation sont définis dans les MLD.
 
 ## 5. MLD par microservice
 
