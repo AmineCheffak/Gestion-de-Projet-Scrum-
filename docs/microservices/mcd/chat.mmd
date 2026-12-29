@@ -1,0 +1,51 @@
+%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
+erDiagram
+    CONVERSATION {
+        UUID id PK
+        UUID created_by_user_id "External Auth ID"
+        VARCHAR type
+        TIMESTAMPTZ created_at
+    }
+
+    CONVERSATION_PARTICIPANT {
+        UUID id PK
+        UUID conversation_id FK
+        UUID user_id "External Auth ID"
+        TIMESTAMPTZ joined_at
+        TIMESTAMPTZ left_at
+    }
+
+    CHANNEL {
+        UUID id PK
+        UUID project_id "External Project ID"
+        UUID created_by_user_id "External Auth ID"
+        VARCHAR name
+        VARCHAR visibility
+        TIMESTAMPTZ created_at
+    }
+
+    MESSAGE {
+        UUID id PK
+        UUID conversation_id FK "Nullable"
+        UUID channel_id FK "Nullable"
+        UUID sender_user_id "External Auth ID"
+        TEXT content
+        TIMESTAMPTZ sent_at
+        TIMESTAMPTZ edited_at
+        TIMESTAMPTZ deleted_at
+    }
+
+    ATTACHMENT {
+        UUID id PK
+        UUID message_id FK
+        VARCHAR file_name
+        TEXT object_key
+        VARCHAR mime_type
+        BIGINT size_bytes
+        TIMESTAMPTZ uploaded_at
+    }
+
+    CONVERSATION ||--o{ CONVERSATION_PARTICIPANT : has
+    CONVERSATION o|--o{ MESSAGE : contains
+    CHANNEL o|--o{ MESSAGE : contains
+    MESSAGE ||--o{ ATTACHMENT : has
