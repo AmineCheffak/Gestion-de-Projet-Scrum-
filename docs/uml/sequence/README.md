@@ -12,17 +12,17 @@ Les services ne lisent jamais directement les bases des autres services. Les ré
 
 | # | Domaine | Scénarios couverts | Source |
 |---:|---|---|---|
-| 01 | Authentification | Inscription, login, refresh token, logout | [01-authentication.mmd](01-authentication.mmd) |
-| 02 | Organisation | Création workspace, consultation/modification, contrôle multi-tenant | [02-organization-workspace.mmd](02-organization-workspace.mmd) |
-| 03 | Invitations | Envoi e-mail, acceptation, refus, expiration/révocation | [03-invitations-membership.mmd](03-invitations-membership.mmd) |
-| 04 | Projets/équipe | Création projet, ajout membre après acceptation, consultation/modification/archivage | [04-project-team.mmd](04-project-team.mmd) |
-| 05 | Product Backlog | CRUD item, priorité et réordonnancement | [05-product-backlog.mmd](05-product-backlog.mmd) |
-| 06 | Sprints | Création, Sprint Backlog, démarrage et clôture | [06-sprints.mmd](06-sprints.mmd) |
-| 07 | Tâches & historique | Création/assignation, transition, audit et consultation historique | [07-tasks-history.mmd](07-tasks-history.mmd) |
-| 08 | Chat | Messages privés, canaux publics/privés, adhésion et chat projet | [08-chat-messaging.mmd](08-chat-messaging.mmd) |
-| 09 | Réunions | Planification, rejoindre audio/vidéo, partage écran, quitter/terminer | [09-meetings-calls.mmd](09-meetings-calls.mmd) |
-| 10 | Scrum & notifications | Événements Scrum, publication/consommation RabbitMQ, lecture notification | [10-scrum-events-notifications.mmd](10-scrum-events-notifications.mmd) |
-| 11 | Administration & sécurité | Retrait employé, gestion Master Admin, refus cross-tenant | [11-membership-admin-security.mmd](11-membership-admin-security.mmd) |\n| 12 | Profil utilisateur | Consultation/modification profil, changement mot de passe | [12-user-profile.mmd](12-user-profile.mmd) |\n| 13 | Membres & rôles | Liste membres, changement rôle, départ volontaire | [13-organization-members-roles.mmd](13-organization-members-roles.mmd) |\n| 14 | Messages & préférences | Messages de canal, historique/lecture, préférences notification | [14-channel-messages-preferences.mmd](14-channel-messages-preferences.mmd) |
+| 01 | Authentification | Inscription, login, refresh token, logout | [01-authentication.md](01-authentication.md) |
+| 02 | Organisation | Création workspace, consultation/modification, contrôle multi-tenant | [02-organization-workspace.md](02-organization-workspace.md) |
+| 03 | Invitations | Envoi e-mail, acceptation, refus, expiration/révocation | [03-invitations-membership.md](03-invitations-membership.md) |
+| 04 | Projets/équipe | Création projet, ajout membre après acceptation, consultation/modification/archivage | [04-project-team.md](04-project-team.md) |
+| 05 | Product Backlog | CRUD item, priorité et réordonnancement | [05-product-backlog.md](05-product-backlog.md) |
+| 06 | Sprints | Création, Sprint Backlog, démarrage et clôture | [06-sprints.md](06-sprints.md) |
+| 07 | Tâches & historique | Création/assignation, transition, audit et consultation historique | [07-tasks-history.md](07-tasks-history.md) |
+| 08 | Chat | Messages privés, canaux publics/privés, adhésion et chat projet | [08-chat-messaging.md](08-chat-messaging.md) |
+| 09 | Réunions | Planification, rejoindre audio/vidéo, partage écran, quitter/terminer | [09-meetings-calls.md](09-meetings-calls.md) |
+| 10 | Scrum & notifications | Événements Scrum, publication/consommation RabbitMQ, lecture notification | [10-scrum-events-notifications.md](10-scrum-events-notifications.md) |
+| 11 | Administration & sécurité | Retrait employé, gestion Master Admin, refus cross-tenant | [11-membership-admin-security.md](11-membership-admin-security.md) |\n| 12 | Profil utilisateur | Consultation/modification profil, changement mot de passe | [12-user-profile.md](12-user-profile.md) |\n| 13 | Membres & rôles | Liste membres, changement rôle, départ volontaire | [13-organization-members-roles.md](13-organization-members-roles.md) |\n| 14 | Messages & préférences | Messages de canal, historique/lecture, préférences notification | [14-channel-messages-preferences.md](14-channel-messages-preferences.md) |
 
 ## 3. Règles communes représentées
 
