@@ -1,0 +1,23 @@
+erDiagram
+    MEETINGS {
+        uuid id PK
+        uuid project_id
+        uuid created_by_user_id
+        varchar title
+        varchar meeting_type
+        timestamptz scheduled_at
+        timestamptz started_at
+        timestamptz ended_at
+        varchar status
+        varchar provider_room_id
+        timestamptz created_at
+    }
+    MEETING_PARTICIPANTS {
+        uuid id PK
+        uuid meeting_id FK
+        uuid user_id
+        varchar status
+        timestamptz joined_at
+        timestamptz left_at
+    }
+    MEETINGS ||--o{ MEETING_PARTICIPANTS : has
