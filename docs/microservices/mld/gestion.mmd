@@ -1,0 +1,35 @@
+%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
+erDiagram
+    ORGANIZATIONS {
+        UUID id PK
+        VARCHAR name
+        VARCHAR type
+        VARCHAR address
+        VARCHAR contact_email
+        VARCHAR phone
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+    MEMBERSHIPS {
+        UUID id PK
+        UUID user_id "External Auth ID"
+        UUID organization_id FK
+        VARCHAR role
+        VARCHAR status
+        TIMESTAMPTZ joined_at
+        TIMESTAMPTZ created_at
+    }
+    INVITATIONS {
+        UUID id PK
+        UUID organization_id FK
+        UUID invited_by_user_id "External Auth ID"
+        VARCHAR email
+        VARCHAR role
+        VARCHAR token_hash UK
+        VARCHAR status
+        TIMESTAMPTZ expires_at
+        TIMESTAMPTZ accepted_at
+        TIMESTAMPTZ created_at
+    }
+    ORGANIZATIONS ||--o{ MEMBERSHIPS : has
+    ORGANIZATIONS ||--o{ INVITATIONS : issues
