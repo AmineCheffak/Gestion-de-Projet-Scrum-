@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Message composer</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./assets/c0ed5d818d5e48d5b904cd5ab6ca5216.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="ax col" style="gap: 0; background: #FFFFFF; border: 1px solid #DFE1E6; border-radius: 10px">
+<sc-if value="{{ replyTo }}" hint-placeholder-val="{{ false }}"><div class="row sm" style="padding: 6px 12px; border-bottom: 1px solid #DFE1E6"><span class="grow cut muted">Replying to {{ replyTo }}</span><button class="btn sub icon" aria-label="Cancel reply" onClick="{{ cancel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></sc-if>
+<textarea aria-label="Message" rows="2" placeholder="{{ hint }}" value="{{ text }}" onChange="{{ onText }}" onKeyDown="{{ onKey }}" style="width: 100%; border: 0; resize: none; padding: 10px 12px; background: transparent; outline: none"></textarea>
+<sc-if value="{{ file }}" hint-placeholder-val="{{ false }}"><div class="row" style="padding: 0 12px 4px"><span class="badge">{{ file }}</span><button class="btn sub icon" aria-label="Remove attachment" onClick="{{ noFile }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></sc-if>
+<div class="row" style="padding: 4px 8px 8px; gap: 2px"><button class="btn sub icon" aria-label="Attach file" onClick="{{ attach }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"></path></svg></button><button class="btn sub icon" aria-label="Insert emoji" onClick="{{ emoji }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 14c2 3 6 3 8 0M9 9v.5M15 9v.5"></path></svg></button><span class="grow"></span><button class="btn pri" onClick="{{ send }}" disabled="{{ empty }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"></path></svg>Send</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"hint": {"editor": null}, "$preview": {"width": 640, "height": 120}}'>
+class Component extends DCLogic {
+state = { text: '', file: '' };
+renderVals() {
+  const s = this.state;
+  const send = () => { if (!s.text.trim() && !s.file) return; this.props.onSend && this.props.onSend(s.text.trim(), s.file); this.setState({ text: '', file: '' }); };
+  return { text: s.text, file: s.file, hint: this.props.hint || 'Write a message', replyTo: this.props.replyTo || '',
+    onText: e => this.setState({ text: e.target.value }), onKey: e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } },
+    send, empty: !s.text.trim() && !s.file, attach: () => this.setState({ file: 'sprint-notes.pdf' }), noFile: () => this.setState({ file: '' }),
+    emoji: () => this.setState({ text: s.text + ' 👍' }), cancel: () => this.props.onCancelReply && this.props.onCancelReply() };
+}
+}
+</script>
+</body>
+</html>

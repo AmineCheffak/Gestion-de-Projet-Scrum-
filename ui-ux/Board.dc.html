@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AXORA Scrum board</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./assets/c0ed5d818d5e48d5b904cd5ab6ca5216.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{ themeCls }}">
+<div class="shell">
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; background: #FFFFFF; border-right: 1px solid #DFE1E6"><dc-import name="Sidebar" active="board" hint-size="240px,100%"></dc-import></div>
+<div class="main">
+<dc-import name="TopBar" page="Scrum board" theme="{{ theme }}" on-theme="{{ onTheme }}" on-new-task="{{ newTask }}" hint-size="100%,56px"></dc-import>
+
+<main class="content" style="flex: 1">
+<div class="row wrap" style="gap: 12px"><div class="grow" style="min-width: 240px"><h1>Sprint 14 board</h1><p class="muted">22 Dec to 5 Jan · 7 days left · drag a card to change its status</p></div>
+<input class="input" type="search" aria-label="Filter cards" placeholder="Filter cards" value="{{ q }}" onChange="{{ onQ }}" style="width: 200px">
+<div class="row" style="gap: 2px" role="group" aria-label="Filter by assignee"><sc-for list="{{ people }}" as="p" hint-placeholder-count="5"><button class="{{ p.cls }}" title="{{ p.who }}" aria-label="{{ p.who }}" onClick="{{ p.pick }}"><span class="{{ p.av }}">{{ p.ini }}</span></button></sc-for></div>
+<button class="btn sub" onClick="{{ clear }}">Clear filters</button></div>
+<div style="overflow-x: auto"><div style="display: grid; grid-template-columns: repeat(4, minmax(240px, 1fr)); gap: 12px; align-items: stretch">
+<sc-for list="{{ cols }}" as="c" hint-placeholder-count="4">
+<section class="col" onDragOver="{{ c.over }}" onDrop="{{ c.drop }}" style="{{ c.style }}">
+<div class="row" style="padding: 0 4px"><h3 class="grow">{{ c.label }}</h3><span class="badge">{{ c.count }}</span></div>
+<sc-for list="{{ c.cards }}" as="k" hint-placeholder-count="3">
+<div draggable="true" tabindex="0" onDragStart="{{ k.start }}" onDragEnd="{{ k.end }}" onClick="{{ k.open }}" onKeyDown="{{ k.key }}" role="button" aria-label="{{ k.label }}"><dc-import name="TaskCard" task="{{ k.task }}" dragging="{{ k.dragging }}" hint-size="100%,140px"></dc-import></div>
+</sc-for>
+<sc-if value="{{ c.showDrop }}" hint-placeholder-val="{{ false }}"><div style="height: 72px; border: 2px dashed var(--p); border-radius: 8px; background: var(--pl); color: var(--pt); display: flex; align-items: center; justify-content: center; font-weight: 600">Drop here</div></sc-if>
+<sc-if value="{{ c.empty }}" hint-placeholder-val="{{ false }}"><div class="empty"><span class="b">No cards</span><span class="sm muted">Drag a card here or clear your filters.</span></div></sc-if>
+</section>
+</sc-for>
+</div></div>
+</main>
+<sc-if value="{{ sel }}" hint-placeholder-val="{{ false }}">
+<aside class="col" aria-label="Task details" style="position: absolute; top: 0; right: 0; bottom: 0; z-index: 35; width: 100%; max-width: 420px; background: #FFFFFF; box-shadow: var(--sh2); padding: 20px; gap: 16px">
+<div class="row"><span class="grow sm b muted">{{ sel.id }}</span><button class="btn sub icon" aria-label="Close details" onClick="{{ close }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<h1>{{ sel.title }}</h1>
+<label class="field">Status<select class="input" value="{{ sel.col }}" onChange="{{ setStatus }}"><option value="todo">To Do</option><option value="prog">In Progress</option><option value="review">In Review</option><option value="done">Done</option></select></label>
+<table class="tbl"><tbody><tr><th>Assignee</th><td><span class="row"><span class="{{ sel.av }}">{{ sel.ini }}</span>{{ sel.who }}</span></td></tr><tr><th>Priority</th><td>{{ sel.priority }}</td></tr><tr><th>Due date</th><td>{{ sel.due }}</td></tr><tr><th>Attachments</th><td>{{ sel.files }}</td></tr></tbody></table>
+<h2>History</h2><sc-for list="{{ history }}" as="h" hint-placeholder-count="2"><div class="sm muted">{{ h }}</div></sc-for>
+<h2>Comments ({{ sel.comments }})</h2>
+<sc-for list="{{ notes }}" as="n" hint-placeholder-count="1"><div class="row"><span class="av">AC</span><span class="grow">{{ n }}</span></div></sc-for>
+<dc-import name="Composer" hint="Add a comment" on-send="{{ addNote }}" hint-size="100%,110px"></dc-import>
+</aside>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": ["blue", "orange"], "default": "blue"}, "$preview": {"width": 1440, "height": 1024}}'>
+class Component extends DCLogic {
+state = { theme: '', tasks: null, drag: '', over: '', open: '', q: '', who: '', notes: {}, log: {} };
+  theme() { if (this.state.theme) return this.state.theme; let t; try { t = localStorage.getItem('axora-theme'); } catch (e) {} return t || this.props.theme || 'blue'; }
+  themeVals() { const t = this.theme(); return { theme: t, themeCls: 'ax' + (t === 'orange' ? ' orange' : ''), onTheme: v => { try { localStorage.setItem('axora-theme', v); } catch (e) {} this.setState({ theme: v }); } }; }
+
+seed() { return [{"col": "todo", "id": "AXR-121", "title": "Add SSO sign-in for members", "priority": "High", "due": "4 Jan", "labels": ["Auth"], "comments": 3, "files": 1, "ini": "SI", "who": "Salma Idrissi", "av": "av c3", "points": 5}, {"col": "todo", "id": "AXR-124", "title": "Empty state for new projects", "priority": "Low", "due": "5 Jan", "labels": ["Design"], "comments": 1, "files": 0, "ini": "IT", "who": "Imane Tazi", "av": "av c4", "points": 3}, {"col": "todo", "id": "AXR-126", "title": "Rate limit the public API", "priority": "Medium", "due": "5 Jan", "labels": ["Backend"], "comments": 2, "files": 0, "ini": "OB", "who": "Omar Benali", "av": "av c2", "points": 8}, {"col": "todo", "id": "AXR-127", "title": "Write the onboarding guide", "priority": "Low", "due": "5 Jan", "labels": ["Docs"], "comments": 0, "files": 1, "ini": "MC", "who": "Mehdi Chraibi", "av": "av c5", "points": 2}, {"col": "prog", "id": "AXR-112", "title": "Real-time presence in chat", "priority": "High", "due": "31 Dec", "labels": ["Chat", "Backend"], "comments": 4, "files": 1, "ini": "OB", "who": "Omar Benali", "av": "av c2", "points": 5}, {"col": "prog", "id": "AXR-115", "title": "Drag-and-drop on Scrum board", "priority": "Highest", "due": "2 Jan", "labels": ["Board"], "comments": 6, "files": 2, "ini": "AC", "who": "Amine Cheffak", "av": "av", "points": 8}, {"col": "prog", "id": "AXR-118", "title": "Notification preferences panel", "priority": "Medium", "due": "3 Jan", "labels": ["Frontend"], "comments": 1, "files": 0, "ini": "SI", "who": "Salma Idrissi", "av": "av c3", "points": 3}, {"col": "review", "id": "AXR-109", "title": "Screen-share controls", "priority": "High", "due": "30 Dec", "labels": ["Meetings"], "comments": 5, "files": 1, "ini": "MC", "who": "Mehdi Chraibi", "av": "av c5", "points": 3}, {"col": "review", "id": "AXR-110", "title": "Orange theme contrast pass", "priority": "Medium", "due": "31 Dec", "labels": ["Design"], "comments": 2, "files": 3, "ini": "IT", "who": "Imane Tazi", "av": "av c4", "points": 5}, {"col": "done", "id": "AXR-101", "title": "Project setup and CI pipeline", "priority": "Medium", "due": "24 Dec", "labels": ["DevOps"], "comments": 3, "files": 0, "ini": "OB", "who": "Omar Benali", "av": "av c2", "points": 5}, {"col": "done", "id": "AXR-104", "title": "Design tokens and components", "priority": "High", "due": "27 Dec", "labels": ["Design"], "comments": 8, "files": 4, "ini": "IT", "who": "Imane Tazi", "av": "av c4", "points": 8}, {"col": "done", "id": "AXR-107", "title": "Global search API", "priority": "Medium", "due": "28 Dec", "labels": ["Backend"], "comments": 2, "files": 1, "ini": "AC", "who": "Amine Cheffak", "av": "av", "points": 3}]; }
+move(id, col) { const was = (this.state.tasks || this.seed()).find(t => t.id === id); const n = { todo: 'To Do', prog: 'In Progress', review: 'In Review', done: 'Done' }; if (was && was.col !== col) this.setState({ log: Object.assign({}, this.state.log, { [id]: (this.state.log[id] || []).concat(['Amine Cheffak moved it from ' + n[was.col] + ' to ' + n[col] + ' · now']) }) }); this.setState({ tasks: (this.state.tasks || this.seed()).map(t => t.id === id ? Object.assign({}, t, { col }) : t), drag: '', over: '' }); }
+renderVals() {
+  const s = this.state, tasks = s.tasks || this.seed(), q = s.q.toLowerCase();
+  const order = ['todo','prog','review','done'], names = ['TO DO','IN PROGRESS','IN REVIEW','DONE'];
+  const cols = order.map((key, i) => {
+    const cards = tasks.filter(t => t.col === key && (!s.who || t.ini === s.who) && (t.title + ' ' + t.id).toLowerCase().includes(q)).map(t => ({ task: t, dragging: s.drag === t.id, label: t.id + ' ' + t.title + '. Press Enter to open.',
+      start: e => { try { e.dataTransfer.setData('text/plain', t.id); } catch (x) {} this.setState({ drag: t.id }); }, end: () => this.setState({ drag: '', over: '' }),
+      open: () => this.setState({ open: t.id }), key: e => { if (e.key === 'Enter') this.setState({ open: t.id }); } }));
+    const target = s.over === key && !!s.drag;
+    return { label: names[i], cards, count: cards.length, showDrop: target, empty: cards.length === 0 && !target,
+      style: 'background: ' + (target ? 'var(--pl)' : '#EBECF0') + '; border-radius: 10px; padding: 10px; min-height: 620px; gap: 8px',
+      over: e => { e.preventDefault(); if (this.state.over !== key) this.setState({ over: key }); },
+      drop: e => { e.preventDefault(); if (this.state.drag) this.move(this.state.drag, key); } };
+  });
+  const list = [['AC','av'],['SI','av c3'],['OB','av c2'],['IT','av c4'],['MC','av c5']], full = { AC: 'Amine Cheffak', SI: 'Salma Idrissi', OB: 'Omar Benali', IT: 'Imane Tazi', MC: 'Mehdi Chraibi' };
+  const sel = tasks.find(t => t.id === s.open) || null;
+  return Object.assign(this.themeVals(), { cols, q: s.q, onQ: e => this.setState({ q: e.target.value }), clear: () => this.setState({ q: '', who: '' }),
+    people: list.map(p => ({ ini: p[0], av: p[1], who: full[p[0]], cls: 'btn icon ' + (s.who === p[0] ? 'on' : 'sub'), pick: () => this.setState({ who: s.who === p[0] ? '' : p[0] }) })),
+    sel, history: sel ? ['Task created · 22 Dec'].concat(s.log[sel.id] || []) : [], close: () => this.setState({ open: '' }), setStatus: e => this.move(s.open, e.target.value),
+    notes: s.notes[s.open] || [], addNote: (text, file) => this.setState({ notes: Object.assign({}, s.notes, { [s.open]: (s.notes[s.open] || []).concat([text || file]) }) }),
+    newTask: (title, priority) => this.setState({ tasks: [{ col: 'todo', id: 'AXR-' + (128 + tasks.length - 12), title, priority, due: '5 Jan', labels: ['New'], comments: 0, files: 0, ini: 'AC', who: 'Amine Cheffak', av: 'av', points: 1 }].concat(tasks) }) });
+}
+}
+</script>
+</body>
+</html>

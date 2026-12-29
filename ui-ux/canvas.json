@@ -1,0 +1,167 @@
+{
+  "artboards": [
+    {
+      "file": "Artboard-k0t5.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1024,
+      "title": "Dashboard",
+      "expand": "fill",
+      "is_interactive": true,
+      "handmade": true
+    },
+    {
+      "file": "Artboard-d3l8.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 800,
+      "h": 600,
+      "title": "Artboard 1",
+      "page": "page-jv4pwx",
+      "handmade": true
+    },
+    {
+      "file": "Board.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1024,
+      "title": "Scrum board",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Chat.dc.html",
+      "x": 0,
+      "y": 1144,
+      "w": 1440,
+      "h": 900,
+      "title": "Chat",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Meeting.dc.html",
+      "x": 1520,
+      "y": 1144,
+      "w": 1440,
+      "h": 900,
+      "title": "Meeting",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Components.dc.html",
+      "x": 0,
+      "y": 2164,
+      "w": 1440,
+      "h": 1600,
+      "title": "Design system",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Mobile.dc.html",
+      "x": 1520,
+      "y": 2164,
+      "w": 390,
+      "h": 844,
+      "title": "Mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "Sidebar.dc.html",
+      "x": 0,
+      "y": 3884,
+      "w": 240,
+      "h": 1024,
+      "title": "Component · Sidebar"
+    },
+    {
+      "file": "TopBar.dc.html",
+      "x": 320,
+      "y": 3884,
+      "w": 1200,
+      "h": 400,
+      "title": "Component · Top bar"
+    },
+    {
+      "file": "TaskCard.dc.html",
+      "x": 1600,
+      "y": 3884,
+      "w": 272,
+      "h": 160,
+      "title": "Component · Task card"
+    },
+    {
+      "file": "ChatMessage.dc.html",
+      "x": 1952,
+      "y": 3884,
+      "w": 640,
+      "h": 140,
+      "title": "Component · Chat message"
+    },
+    {
+      "file": "Composer.dc.html",
+      "x": 2672,
+      "y": 3884,
+      "w": 640,
+      "h": 160,
+      "title": "Component · Composer"
+    },
+    {
+      "file": "Backlog.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1024,
+      "title": "Backlog & sprints",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Team.dc.html",
+      "x": 3040,
+      "y": 1144,
+      "w": 1440,
+      "h": 900,
+      "title": "Team",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Settings.dc.html",
+      "x": 3040,
+      "y": 2164,
+      "w": 1440,
+      "h": 900,
+      "title": "Settings",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Login.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Sign in",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Page 1"
+    },
+    {
+      "id": "page-jv4pwx",
+      "name": "Page 2"
+    }
+  ]
+}
