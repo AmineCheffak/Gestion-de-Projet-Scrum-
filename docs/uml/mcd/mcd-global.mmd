@@ -149,7 +149,8 @@ erDiagram
         DATETIME updated_at
     }
 
-    USER ||--o{ REFRESH_TOKEN : owns\n    USER ||--o{ MEMBERSHIP : belongs_through
+    USER ||--o{ REFRESH_TOKEN : owns
+    USER ||--o{ MEMBERSHIP : belongs_through
     ORGANIZATION ||--o{ MEMBERSHIP : has_members
     ORGANIZATION ||--o{ INVITATION : sends
     USER ||--o{ INVITATION : creates
