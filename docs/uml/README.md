@@ -41,33 +41,33 @@ Corrections :
 ## 4. MCD global et dictionnaire de données
 
 Le **MCD global** et les six **MCD par microservice** décrivent les entités métier et leurs associations :
-- [Index des MCD par service](mcd/README.md)
-- [MCD global — diagramme Mermaid](mcd/mcd-global.mmd)
-- [Dictionnaire de données — attributs, règles et cardinalités](mcd/dictionnaire-donnees.md)
+- [Index des MCD par service](../microservices/mcd/README.md)
+- [MCD global — diagramme Mermaid](../microservices/mcd/mcd-global.mmd)
+- [Dictionnaire de données — attributs, règles et cardinalités](../microservices/mcd/dictionnaire-donnees.md)
 
 | Service | MCD |
 |---|---|
-| Auth | [auth.mmd](mcd/auth.mmd) |
-| Gestion | [gestion.mmd](mcd/gestion.mmd) |
-| Project | [project.mmd](mcd/project.mmd) |
-| Chat | [chat.mmd](mcd/chat.mmd) |
-| Meeting | [meeting.mmd](mcd/meeting.mmd) |
-| Notification | [notification.mmd](mcd/notification.mmd) |
+| Auth | [auth.mmd](../microservices/mcd/auth.mmd) |
+| Gestion | [gestion.mmd](../microservices/mcd/gestion.mmd) |
+| Project | [project.mmd](../microservices/mcd/project.mmd) |
+| Chat | [chat.mmd](../microservices/mcd/chat.mmd) |
+| Meeting | [meeting.mmd](../microservices/mcd/meeting.mmd) |
+| Notification | [notification.mmd](../microservices/mcd/notification.mmd) |
 
 Le modèle couvre Auth, Gestion, Project, Chat, Meeting et Notification. Payment est exclu de la V1 conformément au cahier des charges. Les diagrammes sont conceptuels ; les détails SQL, index et contraintes d'implémentation sont définis dans les MLD.
 
 ## 5. MLD par microservice
 
-Les modèles logiques et les tables sont documentés dans [MLD par microservice](mld/README.md).
+Les modèles logiques et les tables sont documentés dans [MLD par microservice](../microservices/mld/README.md).
 
 | Service | Stack cible | MLD |
 |---|---|---|
-| Auth | Spring Boot | [auth](mld/auth.mmd) |
-| Gestion | Spring Boot | [gestion](mld/gestion.mmd) |
-| Project | Spring Boot | [project](mld/project.mmd) |
-| Chat | Express.js + Socket.IO | [chat](mld/chat.mmd) |
-| Meeting | À confirmer | [meeting](mld/meeting.mmd) |
-| Notification | À confirmer | [notification](mld/notification.mmd) |
+| Auth | Spring Boot | [auth](../microservices/mld/auth.mmd) |
+| Gestion | Spring Boot | [gestion](../microservices/mld/gestion.mmd) |
+| Project | Spring Boot | [project](../microservices/mld/project.mmd) |
+| Chat | Express.js + Socket.IO | [chat](../microservices/mld/chat.mmd) |
+| Meeting | À confirmer | [meeting](../microservices/mld/meeting.mmd) |
+| Notification | À confirmer | [notification](../microservices/mld/notification.mmd) |
 
 Chaque service est propriétaire de ses données. Il n'existe aucune clé étrangère entre bases de microservices ; les UUID d'autres services sont des références externes validées par API ou événements.
 
