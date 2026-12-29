@@ -1,0 +1,90 @@
+erDiagram
+    PROJECT {
+        UUID id PK
+        UUID organization_id "External Gestion ID"
+        UUID created_by_user_id "External Auth ID"
+        VARCHAR name
+        TEXT description
+        VARCHAR status
+        DATE start_date
+        DATE end_date
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+
+    PROJECT_MEMBER {
+        UUID id PK
+        UUID project_id FK
+        UUID user_id "External Auth ID"
+        VARCHAR project_role
+        TIMESTAMPTZ joined_at
+        TIMESTAMPTZ left_at
+    }
+
+    BACKLOG_ITEM {
+        UUID id PK
+        UUID project_id FK
+        VARCHAR title
+        TEXT description
+        VARCHAR item_type
+        VARCHAR priority
+        VARCHAR status
+        INTEGER product_backlog_order
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+
+    SPRINT {
+        UUID id PK
+        UUID project_id FK
+        VARCHAR name
+        TEXT goal
+        DATE start_date
+        DATE end_date
+        VARCHAR status
+        TIMESTAMPTZ created_at
+    }
+
+    SPRINT_BACKLOG_ITEM {
+        UUID id PK
+        UUID sprint_id FK
+        UUID backlog_item_id FK
+        INTEGER position
+        TIMESTAMPTZ added_at
+    }
+
+    TASK {
+        UUID id PK
+        UUID project_id FK
+        UUID backlog_item_id FK
+        UUID sprint_id FK
+        UUID assigned_to_user_id "External Auth ID"
+        UUID created_by_user_id "External Auth ID"
+        VARCHAR title
+        TEXT description
+        VARCHAR status
+        VARCHAR priority
+        DATE due_date
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+
+    TASK_HISTORY {
+        UUID id PK
+        UUID task_id FK
+        UUID changed_by_user_id "External Auth ID"
+        VARCHAR old_status
+        VARCHAR new_status
+        TEXT change_note
+        TIMESTAMPTZ changed_at
+    }
+
+    PROJECT ||--o{ PROJECT_MEMBER : includes
+    PROJECT ||--o{ BACKLOG_ITEM : contains
+    PROJECT ||--o{ SPRINT : plans
+    PROJECT ||--o{ TASK : contains
+    SPRINT ||--o{ SPRINT_BACKLOG_ITEM : includes
+    BACKLOG_ITEM ||--o{ SPRINT_BACKLOG_ITEM : selected_for
+    BACKLOG_ITEM o|--o{ TASK : decomposes_into
+    SPRINT o|--o{ TASK : schedules
+    TASK ||--o{ TASK_HISTORY : tracks
