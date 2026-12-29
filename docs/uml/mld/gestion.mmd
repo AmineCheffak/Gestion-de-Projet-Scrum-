@@ -1,34 +1,34 @@
 erDiagram
     ORGANIZATIONS {
-        uuid id PK
-        varchar name
-        varchar type
-        varchar address
-        varchar contact_email
-        varchar phone
-        timestamptz created_at
-        timestamptz updated_at
+        UUID id PK
+        VARCHAR name
+        VARCHAR type
+        VARCHAR address
+        VARCHAR contact_email
+        VARCHAR phone
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
     }
     MEMBERSHIPS {
-        uuid id PK
-        uuid user_id
-        uuid organization_id FK
-        varchar role
-        varchar status
-        timestamptz joined_at
-        timestamptz created_at
+        UUID id PK
+        UUID user_id "External Auth ID"
+        UUID organization_id FK
+        VARCHAR role
+        VARCHAR status
+        TIMESTAMPTZ joined_at
+        TIMESTAMPTZ created_at
     }
     INVITATIONS {
-        uuid id PK
-        uuid organization_id FK
-        uuid invited_by_user_id
-        varchar email
-        varchar role
-        varchar token_hash UK
-        varchar status
-        timestamptz expires_at
-        timestamptz accepted_at
-        timestamptz created_at
+        UUID id PK
+        UUID organization_id FK
+        UUID invited_by_user_id "External Auth ID"
+        VARCHAR email
+        VARCHAR role
+        VARCHAR token_hash UK
+        VARCHAR status
+        TIMESTAMPTZ expires_at
+        TIMESTAMPTZ accepted_at
+        TIMESTAMPTZ created_at
     }
     ORGANIZATIONS ||--o{ MEMBERSHIPS : has
     ORGANIZATIONS ||--o{ INVITATIONS : issues
