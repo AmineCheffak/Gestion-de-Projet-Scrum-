@@ -1,0 +1,176 @@
+erDiagram
+    USER {
+        UUID id
+        STRING first_name
+        STRING last_name
+        STRING email
+        STRING account_status
+        DATETIME created_at
+    }
+    ORGANIZATION {
+        UUID id
+        STRING name
+        ENUM type
+        STRING address
+        STRING contact_email
+        STRING phone
+        DATETIME created_at
+    }
+    MEMBERSHIP {
+        UUID id
+        ENUM organization_role
+        ENUM status
+        DATETIME joined_at
+        DATETIME ended_at
+    }
+    INVITATION {
+        UUID id
+        STRING email
+        ENUM proposed_role
+        STRING token_hash
+        ENUM status
+        DATETIME expires_at
+        DATETIME accepted_at
+    }
+    PROJECT {
+        UUID id
+        STRING name
+        TEXT description
+        ENUM status
+        DATE start_date
+        DATE end_date
+        DATETIME created_at
+    }
+    PROJECT_MEMBER {
+        UUID id
+        ENUM project_role
+        DATETIME joined_at
+        DATETIME left_at
+    }
+    BACKLOG_ITEM {
+        UUID id
+        STRING title
+        TEXT description
+        ENUM item_type
+        ENUM priority
+        ENUM status
+        INTEGER backlog_order
+    }
+    SPRINT {
+        UUID id
+        STRING name
+        TEXT goal
+        DATE start_date
+        DATE end_date
+        ENUM status
+    }
+    SPRINT_BACKLOG_ITEM {
+        UUID id
+        INTEGER position
+        DATETIME added_at
+    }
+    TASK {
+        UUID id
+        STRING title
+        TEXT description
+        ENUM status
+        ENUM priority
+        DATE due_date
+        DATETIME created_at
+        DATETIME updated_at
+    }
+    TASK_HISTORY {
+        UUID id
+        STRING old_status
+        STRING new_status
+        TEXT change_note
+        DATETIME changed_at
+    }
+    CONVERSATION {
+        UUID id
+        ENUM type
+        DATETIME created_at
+    }
+    CONVERSATION_PARTICIPANT {
+        UUID id
+        DATETIME joined_at
+        DATETIME left_at
+    }
+    CHANNEL {
+        UUID id
+        STRING name
+        ENUM visibility
+        DATETIME created_at
+    }
+    MESSAGE {
+        UUID id
+        TEXT content
+        DATETIME sent_at
+        DATETIME edited_at
+        DATETIME deleted_at
+    }
+    MEETING {
+        UUID id
+        STRING title
+        ENUM meeting_type
+        DATETIME scheduled_at
+        DATETIME started_at
+        DATETIME ended_at
+        ENUM status
+        STRING provider_room_id
+    }
+    MEETING_PARTICIPANT {
+        UUID id
+        ENUM participation_status
+        DATETIME joined_at
+        DATETIME left_at
+    }
+    NOTIFICATION {
+        UUID id
+        ENUM type
+        STRING title
+        TEXT message
+        JSON payload
+        BOOLEAN is_read
+        DATETIME created_at
+        DATETIME read_at
+    }
+    NOTIFICATION_PREFERENCE {
+        UUID id
+        BOOLEAN email_enabled
+        BOOLEAN in_app_enabled
+        DATETIME updated_at
+    }
+
+    USER ||--o{ MEMBERSHIP : belongs_through
+    ORGANIZATION ||--o{ MEMBERSHIP : has_members
+    ORGANIZATION ||--o{ INVITATION : sends
+    USER ||--o{ INVITATION : creates
+    ORGANIZATION ||--o{ PROJECT : owns
+    USER ||--o{ PROJECT : creates
+    PROJECT ||--o{ PROJECT_MEMBER : has
+    USER ||--o{ PROJECT_MEMBER : participates_through
+    PROJECT ||--o{ BACKLOG_ITEM : contains
+    PROJECT ||--o{ SPRINT : plans
+    SPRINT ||--o{ SPRINT_BACKLOG_ITEM : contains
+    BACKLOG_ITEM ||--o{ SPRINT_BACKLOG_ITEM : selected_for
+    PROJECT ||--o{ TASK : contains
+    BACKLOG_ITEM o|--o{ TASK : decomposes_into
+    SPRINT o|--o{ TASK : schedules
+    USER o|--o{ TASK : assigned_to
+    USER ||--o{ TASK : creates
+    TASK ||--o{ TASK_HISTORY : tracks
+    USER ||--o{ TASK_HISTORY : changes
+    CONVERSATION ||--|{ CONVERSATION_PARTICIPANT : includes
+    USER ||--o{ CONVERSATION_PARTICIPANT : participates
+    PROJECT ||--o{ CHANNEL : provides
+    USER ||--o{ CHANNEL : creates
+    CONVERSATION o|--o{ MESSAGE : contains
+    CHANNEL o|--o{ MESSAGE : contains
+    USER ||--o{ MESSAGE : sends
+    PROJECT ||--o{ MEETING : schedules
+    USER ||--o{ MEETING : organizes
+    MEETING ||--o{ MEETING_PARTICIPANT : has
+    USER ||--o{ MEETING_PARTICIPANT : attends
+    USER ||--o{ NOTIFICATION : receives
+    USER ||--o| NOTIFICATION_PREFERENCE : configures
