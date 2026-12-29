@@ -1,54 +1,69 @@
-<div align="center">
-
 # Gestion de Projet — Scrum
 
-**Application de gestion de projet basée sur la méthodologie Scrum.**
+**Plateforme collaborative multi-entreprise de gestion de projets Scrum et de communication d'équipe.**
 
-[![Cahier des charges](https://img.shields.io/badge/📄_Documentation-Cahier_des_charges-2563EB?style=for-the-badge)](https://drive.google.com/file/d/1SP3YmWVShG3mvG9OU1dONClCHTFv7QXZ/view?usp=drive_link)
+## Documentation
+- [System Design & Architecture](docs/architecture/system-design.md)
+- [UML — Revue et modèle de domaine](docs/uml/README.md)
+- [Cahier des charges](https://drive.google.com/file/d/1SP3YmWVShG3mvG9OU1dONClCHTFv7QXZ/view?usp=drive_link)
 
-</div>
+## Périmètre fonctionnel
+Gestion des entreprises et espaces de travail, utilisateurs et permissions, projets, Product Backlog, Sprints, tâches, invitations, messagerie, canaux, appels audio/vidéo, partage d'écran et notifications.
 
----
+## Architecture cible
+Architecture microservices avec API Gateway NestJS. Stack cible : React/TypeScript, NestJS, PostgreSQL, Redis, RabbitMQ, Socket.IO, WebRTC/LiveKit, MinIO, Nodemailer/SMTP, Nginx, Docker Compose et GitHub Actions.
 
-## 📚 Documentation
+> **État actuel du dépôt :** documentation et workflow CI présents ; le code applicatif des microservices n'est pas encore versionné ici. Les composants décrits comme « architecture cible » sont des propositions, pas une preuve de déploiement.
 
-Retrouvez les spécifications et les besoins fonctionnels du projet dans le cahier des charges.
+## Vue d'architecture
 
-<div align="center">
+~~~mermaid
+flowchart LR
+  FE[React] --> GW[API Gateway]
+  GW <--> REDIS[(Redis Cache)]
+  GW --> AUTH[Auth Service]
+  GW --> GEST[Gestion Service]
+  GW --> PROJ[Project Service]
+  GW --> CHAT[Chat Service]
+  GW --> MEET[Meeting Service]
+  GW --> NOTIF[Notification Service]
+  AUTH --> DB1[(Auth DB)]
+  GEST --> DB2[(Gestion DB)]
+  PROJ --> DB3[(Project DB)]
+  CHAT --> DB4[(Chat DB)]
+  MEET --> DB5[(Meeting DB)]
+  NOTIF --> DB6[(Notification DB)]
+  AUTH -. events .-> MQ[RabbitMQ]
+  GEST -. events .-> MQ
+  PROJ -. events .-> MQ
+  CHAT -. events .-> MQ
+  MQ -. consume .-> NOTIF
+~~~
 
-[📄 **Consulter le cahier des charges**](https://drive.google.com/file/d/1SP3YmWVShG3mvG9OU1dONClCHTFv7QXZ/view?usp=drive_link)
-
-</div>
-
----
-
-## 🎯 À propos
-
-Ce dépôt contient le projet **Gestion de Projet — Scrum**.
-
-L'application a pour objectif de faciliter la collaboration des équipes, le suivi des projets et la communication en temps réel.
-
----
-
-## 🛠️ Stack technique
+## Stack technique cible
 
 | Couche | Technologies |
 |---|---|
-| **Frontend** | React, TypeScript |
-| **API Gateway** | NestJS |
-| **Microservices** | NestJS |
-| **Base de données** | PostgreSQL |
-| **ORM** | TypeORM |
-| **Cache** | Redis |
-| **Message Broker** | RabbitMQ |
-| **Chat en temps réel** | Socket.IO |
-| **Audio / Vidéo** | WebRTC, LiveKit |
-| **Stockage de fichiers** | MinIO |
-| **Emails** | Nodemailer, SMTP |
-| **Reverse Proxy** | Nginx |
-| **Conteneurisation** | Docker, Docker Compose |
-| **CI/CD** | GitHub Actions |
+| Frontend | React, TypeScript |
+| API Gateway & Microservices | NestJS |
+| Base de données | PostgreSQL |
+| ORM | TypeORM |
+| Cache | Redis |
+| Message Broker | RabbitMQ |
+| Chat temps réel | Socket.IO |
+| Audio / Vidéo | WebRTC, LiveKit |
+| Stockage fichiers | MinIO |
+| E-mails | Nodemailer, SMTP |
+| Reverse Proxy | Nginx |
+| Conteneurisation | Docker, Docker Compose |
+| CI | GitHub Actions |
 
----
+## Principes
+- Chaque microservice est propriétaire de ses données.
+- Les appels synchrones passent par des API internes ; les événements asynchrones passent par RabbitMQ.
+- Redis sert au cache/rate limiting ; PostgreSQL reste la source de vérité.
+- Les réponses privées ne sont jamais mises en cache sans clé tenant/utilisateur et contrôle d'autorisation.
+- Chaque service vérifie les permissions métier et l'isolation multi-tenant.
 
-> Consultez le cahier des charges pour découvrir le périmètre, les objectifs et les exigences du projet.
+## Démarrage
+Le dépôt ne contient pas encore les applications NestJS/React ni leur configuration Docker. Les commandes d'installation et de lancement seront ajoutées avec les fichiers package.json et docker-compose.yml.
