@@ -1,0 +1,204 @@
+# System Design — Plateforme collaborative Scrum
+
+> **Statut : architecture cible.** Le dépôt ne contient pas encore le code applicatif des microservices. Les composants ci-dessous sont une proposition de conception, pas une preuve de déploiement.
+
+## 1. Objectifs
+Plateforme collaborative multi-entreprise pour gérer les espaces de travail, utilisateurs, rôles, projets Scrum, équipes, tâches et communication. Les priorités sont l'isolation des données par entreprise, la sécurité, la communication temps réel, la résilience et l'évolutivité.
+
+## 2. Stack cible
+
+| Domaine | Technologie | Responsabilité |
+|---|---|---|
+| Frontend | React + TypeScript | Interface |
+| API Gateway et microservices | NestJS | Routage et logique métier par domaine |
+| Données | PostgreSQL + TypeORM | Persistance relationnelle |
+| Cache | Redis | Cache de lecture, rate limiting, données temporaires |
+| Messaging | RabbitMQ | Événements asynchrones |
+| Temps réel | Socket.IO | Messages et notifications |
+| Audio/vidéo | WebRTC + LiveKit | Réunions et partage d'écran |
+| Fichiers | MinIO | Stockage objet |
+| E-mails | Nodemailer + SMTP | Invitations et notifications |
+| Reverse proxy | Nginx | TLS et entrée réseau |
+| Conteneurs | Docker Compose | Environnement local |
+| CI | GitHub Actions | Validation, tests et build |
+
+## 3. Architecture globale
+
+~~~mermaid
+flowchart TB
+    U[React + TypeScript] --> N[Nginx / TLS]
+    N --> G[API Gateway - NestJS]
+    G <--> R[(Redis)]
+    G --> A[Auth Service]
+    G --> O[Gestion Service]
+    G --> P[Project Service]
+    G --> C[Chat Service]
+    G --> M[Meeting Service]
+    G --> NO[Notification Service]
+    A --> ADB[(Auth DB)]
+    O --> ODB[(Gestion DB)]
+    P --> PDB[(Project DB)]
+    C --> CDB[(Chat DB)]
+    M --> MDB[(Meeting DB)]
+    NO --> NDB[(Notification DB)]
+    A -. events .-> Q[RabbitMQ]
+    O -. events .-> Q
+    P -. events .-> Q
+    C -. events .-> Q
+    Q -. consume .-> NO
+    C --> S[Socket.IO]
+    M --> L[LiveKit / WebRTC]
+    O --> E[SMTP / Nodemailer]
+    P --> F[MinIO]
+~~~
+
+**Propriété des données :** chaque microservice est propriétaire de ses données. Aucun service ne lit directement la base d'un autre service. Les échanges passent par une API interne ou par RabbitMQ.
+
+## 4. Découpage des services
+
+### Auth Service
+Inscription, connexion, hashage des mots de passe, access/refresh tokens, révocation et identité utilisateur. Les mots de passe sont hachés avec Argon2id ou bcrypt. Les rôles propres à une entreprise ou à un projet ne doivent pas être codés comme un rôle global unique sur User.
+
+### Gestion / Organization Service
+Entreprises et espaces de travail, adhésions, rôles et permissions au niveau entreprise, invitations, acceptation/refus/expiration et isolation tenant.
+
+### Project Service
+Projets, membres de projet, Product Backlog, Sprints, Sprint Backlog, tâches, affectations, priorités, statuts et historique métier.
+
+### Chat Service
+Conversations privées, canaux, messages, pièces jointes, accusés de lecture et Socket.IO. Vérifier l'accès à chaque conversation/canal avant toute lecture ou émission.
+
+### Meeting Service
+Réunions Scrum, sessions audio/vidéo, participants et partage d'écran via LiveKit/WebRTC.
+
+### Notification Service
+Notifications applicatives, consommation des événements RabbitMQ, e-mails SMTP et préférences utilisateur.
+
+## 5. API Gateway
+
+Le Gateway est le point d'entrée du frontend. Il ne porte pas la logique métier des entreprises, projets ou conversations.
+
+Responsabilités :
+- routage vers le service cible ;
+- vérification de la présence/validité technique du token, avec autorisation métier revalidée par le service ;
+- CORS, rate limiting, correlation ID et journalisation ;
+- timeouts et gestion cohérente des erreurs ;
+- cache uniquement pour les lectures explicitement éligibles ;
+- aucune exposition directe des bases de données ou du broker au frontend.
+
+### Routes proposées
+
+| Méthode / chemin | Service cible | Accès |
+|---|---|---|
+| POST /api/v1/auth/register | Auth | Public, rate limited |
+| POST /api/v1/auth/login | Auth | Public, rate limited |
+| POST /api/v1/auth/refresh | Auth | Refresh token |
+| POST /api/v1/auth/logout | Auth | Authentifié |
+| /api/v1/organizations/** | Gestion | Auth + rôle/tenant |
+| /api/v1/invitations/** | Gestion | Auth ou token d'invitation |
+| /api/v1/projects/** | Project | Auth + appartenance projet |
+| /api/v1/sprints/** | Project | Auth + permission projet |
+| /api/v1/tasks/** | Project | Auth + permission projet |
+| /api/v1/chat/** | Chat | Auth + accès conversation/canal |
+| /api/v1/meetings/** | Meeting | Auth + accès réunion |
+| /api/v1/notifications/** | Notification | Authentifié |
+| /socket.io/** | Chat / temps réel | Authentification handshake |
+
+Les chemins seront alignés sur les contrôleurs réellement développés.
+
+## 6. Stratégie Redis Caching
+
+Redis est une optimisation ; PostgreSQL reste la source de vérité.
+
+### Données candidates
+- référentiels non sensibles et configuration publique ;
+- résumé de projet après vérification des droits ;
+- listes de statuts/priorités ;
+- dashboards avec TTL court ;
+- résultats de recherche non sensibles avec isolation tenant garantie.
+
+### À ne pas mettre en cache par défaut
+- login, register, refresh et logout ;
+- secrets, tokens et réponses d'authentification ;
+- données personnelles ou privées sans clé isolée par tenant/utilisateur ;
+- messages privés, conversations et permissions sensibles ;
+- réponses POST/PUT/PATCH/DELETE.
+
+### Clés de cache
+Exemples :
+- pff:tenant:{tenantId}:project:{projectId}:summary:v1
+- pff:tenant:{tenantId}:projects:list:{userId}:{filterHash}:v1
+- pff:ratelimit:{route}:{subjectId}
+
+Ne jamais utiliser projectId seul si le résultat dépend du tenant ou de l'utilisateur. L'autorisation doit être vérifiée avant de servir une donnée privée depuis Redis.
+
+### TTL initiaux indicatifs
+
+| Donnée | TTL initial |
+|---|---:|
+| Référentiels non sensibles | 15–60 min |
+| Résumé projet | 30–120 s |
+| Dashboard | 15–60 s |
+| Rate limit | Fenêtre définie par route |
+| Invitation | Pas de cache partagé ; expiration gérée en base |
+
+### Invalidation
+- modification projet : invalider les clés de ce projet ;
+- changement de rôle/adhésion : invalider les caches de permissions et listes concernées ;
+- modification tâche : invalider tâche, backlog et vues dashboard concernées ;
+- invalider après commit réussi, jamais avant ;
+- préférer l'invalidation ciblée par événement à FLUSHALL ;
+- versionner les clés (v1) lors des changements de format.
+
+Stratégie recommandée : cache-aside, TTL borné, invalidation après écriture réussie. Mesurer le hit ratio et la latence avant d'ajuster les TTL.
+
+## 7. Communication inter-services
+
+### Synchrone — HTTP interne
+Pour les réponses immédiates, par exemple vérifier l'existence d'un utilisateur. Prévoir timeouts, retries bornés uniquement pour opérations idempotentes, circuit breaker et propagation du correlation ID.
+
+### Asynchrone — RabbitMQ
+Pour diffuser des faits métier sans bloquer la requête principale.
+
+Événements proposés : UserRegistered, EmployeeInvited, InvitationAccepted, OrganizationMemberAdded, ProjectCreated, TaskStatusChanged, MessageCreated et MeetingScheduled.
+
+Prévoir eventId, version de schéma, idempotence des consommateurs, retry, dead-letter queue et transactional outbox.
+
+### Exemple : invitation employé
+1. Company Admin appelle Gestion via Gateway.
+2. Gestion vérifie rôle et tenant.
+3. Gestion stocke l'invitation avec token aléatoire haché et date d'expiration.
+4. Après commit, Gestion publie EmployeeInvited.
+5. Notification consomme l'événement et envoie l'e-mail.
+6. L'employé accepte/refuse avec un token limité ; Gestion vérifie expiration et usage unique.
+7. En cas d'acceptation, Gestion crée la Membership et publie InvitationAccepted.
+
+## 8. Sécurité
+- TLS en transit et secrets hors Git ;
+- mots de passe hachés, jamais en clair ;
+- access token court et refresh token rotatif/révocable ;
+- chaque microservice vérifie les permissions métier ;
+- contrôle tenant côté serveur à chaque requête ;
+- ne jamais faire confiance à un tenantId envoyé par le client sans vérifier l'appartenance ;
+- CORS restrictif, rate limiting et validation DTO ;
+- logs sans mots de passe, tokens, contenu privé ou données sensibles ;
+- moindre privilège pour PostgreSQL, Redis, RabbitMQ et MinIO.
+
+## 9. Résilience et observabilité
+Health checks liveness/readiness, timeouts explicites, retries bornés, circuit breaker, logs structurés avec traceId/correlationId, métriques de latence/taux d'erreur/cache hit ratio/profondeur de queue et traces distribuées. Prévoir sauvegardes PostgreSQL et tests de restauration.
+
+## 10. Déploiement cible
+En local, Docker Compose peut lancer Gateway, services, PostgreSQL, Redis, RabbitMQ et MinIO. En production, exposer uniquement Nginx/Gateway ; garder bases et brokers sur réseau privé. Ne jamais publier Redis, RabbitMQ ou PostgreSQL sur Internet.
+
+## 11. Décisions à valider
+- nombre final de services et propriétaire de chaque donnée ;
+- base séparée par service ou instance PostgreSQL partagée avec bases logiques isolées ;
+- stratégie JWT et clés de signature ;
+- routes et versionnement API ;
+- TTL/cache policy validés par mesure ;
+- contrats RabbitMQ ;
+- stratégie WebSocket derrière Gateway/Nginx ;
+- déploiement et observabilité AWS.
+
+## 12. État d'avancement
+Ce document décrit l'architecture cible. Les services, routes, TTL, événements et composants ne seront marqués comme réalisés qu'après implémentation et tests.
