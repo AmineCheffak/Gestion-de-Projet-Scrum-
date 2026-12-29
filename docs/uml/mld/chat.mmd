@@ -1,43 +1,43 @@
 erDiagram
     CONVERSATIONS {
-        uuid id PK
-        varchar type
-        uuid created_by_user_id
-        timestamptz created_at
+        UUID id PK
+        VARCHAR type
+        UUID created_by_user_id "External Auth ID"
+        TIMESTAMPTZ created_at
     }
     CONVERSATION_PARTICIPANTS {
-        uuid id PK
-        uuid conversation_id FK
-        uuid user_id
-        timestamptz joined_at
-        timestamptz left_at
+        UUID id PK
+        UUID conversation_id FK
+        UUID user_id "External Auth ID"
+        TIMESTAMPTZ joined_at
+        TIMESTAMPTZ left_at
     }
     CHANNELS {
-        uuid id PK
-        uuid project_id
-        varchar name
-        varchar visibility
-        uuid created_by_user_id
-        timestamptz created_at
+        UUID id PK
+        UUID project_id "External Project ID"
+        VARCHAR name
+        VARCHAR visibility
+        UUID created_by_user_id "External Auth ID"
+        TIMESTAMPTZ created_at
     }
     MESSAGES {
-        uuid id PK
-        uuid conversation_id FK
-        uuid channel_id FK
-        uuid sender_user_id
-        text content
-        timestamptz sent_at
-        timestamptz edited_at
-        timestamptz deleted_at
+        UUID id PK
+        UUID conversation_id FK "Nullable"
+        UUID channel_id FK "Nullable"
+        UUID sender_user_id "External Auth ID"
+        TEXT content
+        TIMESTAMPTZ sent_at
+        TIMESTAMPTZ edited_at
+        TIMESTAMPTZ deleted_at
     }
     ATTACHMENTS {
-        uuid id PK
-        uuid message_id FK
-        varchar file_name
-        text object_key
-        varchar mime_type
-        bigint size_bytes
-        timestamptz uploaded_at
+        UUID id PK
+        UUID message_id FK
+        VARCHAR file_name
+        TEXT object_key
+        VARCHAR mime_type
+        BIGINT size_bytes
+        TIMESTAMPTZ uploaded_at
     }
     CONVERSATIONS ||--o{ CONVERSATION_PARTICIPANTS : includes
     CONVERSATIONS o|--o{ MESSAGES : contains
