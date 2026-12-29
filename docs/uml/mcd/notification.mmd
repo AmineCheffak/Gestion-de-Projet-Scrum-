@@ -1,0 +1,21 @@
+erDiagram
+    NOTIFICATION {
+        UUID id PK
+        UUID recipient_user_id "External Auth ID"
+        VARCHAR source_event_id
+        VARCHAR type
+        VARCHAR title
+        TEXT message
+        JSONB payload
+        BOOLEAN is_read
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ read_at
+    }
+
+    NOTIFICATION_PREFERENCE {
+        UUID id PK
+        UUID user_id UK "External Auth ID"
+        BOOLEAN email_enabled
+        BOOLEAN in_app_enabled
+        TIMESTAMPTZ updated_at
+    }
