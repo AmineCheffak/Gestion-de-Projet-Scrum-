@@ -1,0 +1,34 @@
+erDiagram
+    ORGANIZATIONS {
+        uuid id PK
+        varchar name
+        varchar type
+        varchar address
+        varchar contact_email
+        varchar phone
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    MEMBERSHIPS {
+        uuid id PK
+        uuid user_id
+        uuid organization_id FK
+        varchar role
+        varchar status
+        timestamptz joined_at
+        timestamptz created_at
+    }
+    INVITATIONS {
+        uuid id PK
+        uuid organization_id FK
+        uuid invited_by_user_id
+        varchar email
+        varchar role
+        varchar token_hash UK
+        varchar status
+        timestamptz expires_at
+        timestamptz accepted_at
+        timestamptz created_at
+    }
+    ORGANIZATIONS ||--o{ MEMBERSHIPS : has
+    ORGANIZATIONS ||--o{ INVITATIONS : issues
