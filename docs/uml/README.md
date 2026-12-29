@@ -24,7 +24,7 @@ Corrections appliquées :
 
 Le diagramme corrigé est une vue fonctionnelle simplifiée. Avant de le redessiner dans StarUML, ajouter les frontières et associations d'acteurs exactes selon les droits validés par le Product Owner. En particulier, ne pas supposer que Company Admin et Scrum Master sont automatiquement le même rôle.
 
-## 3. Diagramme de classes corrigé
+## 3. Diagramme de classes global corrigé
 
 Source éditable : [class-domain-corrected.mmd](class-domain-corrected.mmd)
 
@@ -38,7 +38,11 @@ Corrections :
 - Relier les appels à une Meeting et à des participants.
 - Ne conserver Payment que si un paiement transactionnel est confirmé dans le périmètre.
 
-## 4. MCD global et dictionnaire de données
+## 4. Diagrammes de classes par microservice
+
+Les diagrammes de classes détaillés sont séparés par service dans [UML / Class Diagrams](class/README.md) : Auth, Gestion, Project, Chat, Meeting et Notification.
+
+## 5. MCD global et dictionnaire de données
 
 Le **MCD global** et les six **MCD par microservice** décrivent les entités métier et leurs associations :
 - [Index des MCD par service](../merice/mcd/README.md)
@@ -56,7 +60,7 @@ Le **MCD global** et les six **MCD par microservice** décrivent les entités m�
 
 Le modèle couvre Auth, Gestion, Project, Chat, Meeting et Notification. Payment est exclu de la V1 conformément au cahier des charges. Les diagrammes sont conceptuels ; les détails SQL, index et contraintes d'implémentation sont définis dans les MLD.
 
-## 5. MLD par microservice
+## 6. MLD par microservice
 
 Les modèles logiques et les tables sont documentés dans [MLD par microservice](../merice/mld/README.md).
 
@@ -71,11 +75,11 @@ Les modèles logiques et les tables sont documentés dans [MLD par microservice]
 
 Chaque service est propriétaire de ses données. Il n'existe aucune clé étrangère entre bases de microservices ; les UUID d'autres services sont des références externes validées par API ou événements.
 
-## 6. Séquences détaillées
+## 7. Séquences détaillées
 
 Le catalogue complet des scénarios et les diagrammes de séquence détaillés sont disponibles dans [Sequence Diagrams](sequence/README.md). Il couvre l'authentification, les organisations, les invitations, les projets, Scrum, les tâches, le chat, les réunions, les notifications et l'administration.
 
-## 7. Séquences métier à couvrir
+## 8. Séquences métier à couvrir
 
 ### Authentification
 1. Le client envoie les identifiants au Gateway.
@@ -98,12 +102,12 @@ Le catalogue complet des scénarios et les diagrammes de séquence détaillés s
 4. Chat émet le message aux seuls membres autorisés.
 5. Notification peut consommer MessageCreated selon les préférences.
 
-## 8. Règles UML
+## 9. Règles UML
 - include : flèche en pointillés du cas principal vers le cas inclus, obligatoire.
 - extend : flèche en pointillés du cas d'extension vers le cas de base, conditionnel.
 - Utiliser alt pour succès/échec, opt pour une étape facultative et loop pour répétition dans les séquences.
 - Une lifeline SMTP est un système externe, distinct de l'acteur Employee.
 - Les diagrammes de séquence montrent les interactions, pas toutes les méthodes des classes.
 
-## 9. Références au cahier des charges
+## 10. Références au cahier des charges
 Le cahier des charges décrit les organisations cibles et l'isolation multi-tenant (pages 3–4), les rôles et niveaux (page 4), les invitations et statuts (page 4), puis le périmètre V1 et les éléments hors périmètre (page 5). Il confirme aussi que le compte personnel reste distinct de l'appartenance à une organisation et que l'historique est conservé après retrait d'accès (page 4).
