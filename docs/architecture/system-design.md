@@ -31,6 +31,7 @@ Plateforme collaborative multi-entreprise pour gérer les espaces de travail, ut
 ## 3. Architecture globale
 
 ~~~mermaid
+%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
 flowchart TB
     U[React + TypeScript] --> N[Nginx / TLS]
     N --> G[Spring Cloud Gateway]
