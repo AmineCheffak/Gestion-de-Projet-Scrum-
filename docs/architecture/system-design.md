@@ -10,31 +10,37 @@ Plateforme collaborative multi-entreprise pour gérer les espaces de travail, ut
 | Domaine | Technologie | Responsabilité |
 |---|---|---|
 | Frontend | React + TypeScript | Interface |
-| API Gateway et microservices | NestJS | Routage et logique métier par domaine |
-| Données | PostgreSQL + TypeORM | Persistance relationnelle |
+| API Gateway | Spring Cloud Gateway (Java / WebFlux) | Routage, filtres, CORS et politiques transversales |
+| Microservices Java | Spring Boot | Services métier Java |
+| Microservices Node.js | Express.js | Services métier Node.js |
+| Données | PostgreSQL | Persistance relationnelle |
+| ORM Java | Spring Data JPA / Hibernate | Accès aux données des services Java |
+| ORM Node.js | À choisir par service (Prisma ou Sequelize, par exemple) | Accès aux données des services Express |
 | Cache | Redis | Cache de lecture, rate limiting, données temporaires |
 | Messaging | RabbitMQ | Événements asynchrones |
 | Temps réel | Socket.IO | Messages et notifications |
 | Audio/vidéo | WebRTC + LiveKit | Réunions et partage d'écran |
 | Fichiers | MinIO | Stockage objet |
-| E-mails | Nodemailer + SMTP | Invitations et notifications |
+| E-mails | SMTP via Spring Mail ou Nodemailer | Invitations et notifications |
 | Reverse proxy | Nginx | TLS et entrée réseau |
 | Conteneurs | Docker Compose | Environnement local |
 | CI | GitHub Actions | Validation, tests et build |
+
+**Répartition indicative à confirmer :** Auth, Gestion et Project peuvent être développés avec Spring Boot ; Chat peut être développé avec Express.js et Socket.IO. Le langage des services Meeting et Notification reste à décider selon les besoins et le code retenu. Il ne faut pas créer deux implémentations du même service.
 
 ## 3. Architecture globale
 
 ~~~mermaid
 flowchart TB
     U[React + TypeScript] --> N[Nginx / TLS]
-    N --> G[API Gateway - NestJS]
+    N --> G[Spring Cloud Gateway]
     G <--> R[(Redis)]
-    G --> A[Auth Service]
-    G --> O[Gestion Service]
-    G --> P[Project Service]
-    G --> C[Chat Service]
-    G --> M[Meeting Service]
-    G --> NO[Notification Service]
+    G --> A[Auth Service - Spring Boot]
+    G --> O[Gestion Service - Spring Boot]
+    G --> P[Project Service - Spring Boot]
+    G --> C[Chat Service - Express.js]
+    G --> M[Meeting Service - technologie à confirmer]
+    G --> NO[Notification Service - technologie à confirmer]
     A --> ADB[(Auth DB)]
     O --> ODB[(Gestion DB)]
     P --> PDB[(Project DB)]
@@ -48,7 +54,7 @@ flowchart TB
     Q -. consume .-> NO
     C --> S[Socket.IO]
     M --> L[LiveKit / WebRTC]
-    O --> E[SMTP / Nodemailer]
+    O --> E[SMTP]
     P --> F[MinIO]
 ~~~
 
@@ -56,35 +62,37 @@ flowchart TB
 
 ## 4. Découpage des services
 
-### Auth Service
+### Auth Service — Spring Boot (proposition)
 Inscription, connexion, hashage des mots de passe, access/refresh tokens, révocation et identité utilisateur. Les mots de passe sont hachés avec Argon2id ou bcrypt. Les rôles propres à une entreprise ou à un projet ne doivent pas être codés comme un rôle global unique sur User.
 
-### Gestion / Organization Service
+### Gestion / Organization Service — Spring Boot (proposition)
 Entreprises et espaces de travail, adhésions, rôles et permissions au niveau entreprise, invitations, acceptation/refus/expiration et isolation tenant.
 
-### Project Service
+### Project Service — Spring Boot (proposition)
 Projets, membres de projet, Product Backlog, Sprints, Sprint Backlog, tâches, affectations, priorités, statuts et historique métier.
 
-### Chat Service
+### Chat Service — Express.js (proposition)
 Conversations privées, canaux, messages, pièces jointes, accusés de lecture et Socket.IO. Vérifier l'accès à chaque conversation/canal avant toute lecture ou émission.
 
-### Meeting Service
+### Meeting Service — à confirmer
 Réunions Scrum, sessions audio/vidéo, participants et partage d'écran via LiveKit/WebRTC.
 
-### Notification Service
+### Notification Service — à confirmer
 Notifications applicatives, consommation des événements RabbitMQ, e-mails SMTP et préférences utilisateur.
 
-## 5. API Gateway
+## 5. API Gateway — Spring Cloud Gateway
 
 Le Gateway est le point d'entrée du frontend. Il ne porte pas la logique métier des entreprises, projets ou conversations.
 
 Responsabilités :
 - routage vers le service cible ;
-- vérification de la présence/validité technique du token, avec autorisation métier revalidée par le service ;
+- filtres d'authentification JWT (validation technique) ; autorisation métier revalidée par le service ;
 - CORS, rate limiting, correlation ID et journalisation ;
 - timeouts et gestion cohérente des erreurs ;
-- cache uniquement pour les lectures explicitement éligibles ;
+- cache uniquement pour les lectures explicitement éligibles, via Redis et un filtre/une couche de cache configurée ;
 - aucune exposition directe des bases de données ou du broker au frontend.
+
+Spring Cloud Gateway est réactif (WebFlux). Éviter d'y ajouter des dépendances bloquantes ou une pile Spring MVC. Les appels aux services doivent être configurés avec des timeouts et une gestion d'erreurs explicites.
 
 ### Routes proposées
 
@@ -102,7 +110,7 @@ Responsabilités :
 | /api/v1/chat/** | Chat | Auth + accès conversation/canal |
 | /api/v1/meetings/** | Meeting | Auth + accès réunion |
 | /api/v1/notifications/** | Notification | Authentifié |
-| /socket.io/** | Chat / temps réel | Authentification handshake |
+| /socket.io/** | Chat / temps réel | Authentification handshake ; config proxy WebSocket |
 
 Les chemins seront alignés sur les contrôleurs réellement développés.
 
@@ -150,12 +158,12 @@ Ne jamais utiliser projectId seul si le résultat dépend du tenant ou de l'util
 - préférer l'invalidation ciblée par événement à FLUSHALL ;
 - versionner les clés (v1) lors des changements de format.
 
-Stratégie recommandée : cache-aside, TTL borné, invalidation après écriture réussie. Mesurer le hit ratio et la latence avant d'ajuster les TTL.
+Stratégie recommandée : cache-aside, TTL borné, invalidation après écriture réussie. Mesurer le hit ratio et la latence avant d'ajuster les TTL. Le cache ne doit pas contourner les contrôles d'autorisation.
 
 ## 7. Communication inter-services
 
 ### Synchrone — HTTP interne
-Pour les réponses immédiates, par exemple vérifier l'existence d'un utilisateur. Prévoir timeouts, retries bornés uniquement pour opérations idempotentes, circuit breaker et propagation du correlation ID.
+Pour les réponses immédiates, par exemple vérifier l'existence d'un utilisateur. Prévoir timeouts, retries bornés uniquement pour opérations idempotentes, circuit breaker et propagation du correlation ID. Les services Java peuvent appeler des services Express via HTTP/JSON et inversement.
 
 ### Asynchrone — RabbitMQ
 Pour diffuser des faits métier sans bloquer la requête principale.
@@ -191,6 +199,7 @@ Health checks liveness/readiness, timeouts explicites, retries bornés, circuit 
 En local, Docker Compose peut lancer Gateway, services, PostgreSQL, Redis, RabbitMQ et MinIO. En production, exposer uniquement Nginx/Gateway ; garder bases et brokers sur réseau privé. Ne jamais publier Redis, RabbitMQ ou PostgreSQL sur Internet.
 
 ## 11. Décisions à valider
+- répartition finale Spring Boot / Express.js par microservice ;
 - nombre final de services et propriétaire de chaque donnée ;
 - base séparée par service ou instance PostgreSQL partagée avec bases logiques isolées ;
 - stratégie JWT et clés de signature ;
@@ -198,7 +207,7 @@ En local, Docker Compose peut lancer Gateway, services, PostgreSQL, Redis, Rabbi
 - TTL/cache policy validés par mesure ;
 - contrats RabbitMQ ;
 - stratégie WebSocket derrière Gateway/Nginx ;
-- déploiement et observabilité AWS.
+- déploiement et observabilité.
 
 ## 12. État d'avancement
 Ce document décrit l'architecture cible. Les services, routes, TTL, événements et composants ne seront marqués comme réalisés qu'après implémentation et tests.
