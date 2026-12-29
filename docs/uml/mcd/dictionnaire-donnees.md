@@ -11,7 +11,7 @@
 - Réunions Scrum, appels audio/vidéo et participants.
 - Notifications et préférences de notification.
 
-**Hors modèle V1 :** abonnements et offres commerciales (Payment), exclus du périmètre actuel du cahier des charges. Les fichiers/attachments avancés restent à confirmer et ne sont donc pas intégrés au noyau du MCD.
+**Hors modèle V1 :** abonnements et offres commerciales (Payment), exclus du périmètre actuel du cahier des charges. Les métadonnées des pièces jointes sont incluses dans Chat ; les fichiers eux-mêmes sont stockés dans MinIO, pas dans PostgreSQL.
 
 ## 2. MCD global
 
@@ -222,6 +222,19 @@ Règles : le responsable doit être membre du projet ; le backlog item et le spr
 
 Contrainte essentielle : un message appartient à une conversation OU à un canal, jamais aux deux. Vérifier les droits avant lecture, envoi et diffusion temps réel.
 
+#### ATTACHMENT
+| Attribut | Description | Règle |
+|---|---|---|
+| id | Identifiant de la pièce jointe | Identifiant unique |
+| message_id | Message parent | Référence locale MESSAGE |
+| file_name | Nom du fichier | Obligatoire |
+| object_key | Clé de stockage MinIO | Obligatoire, unique |
+| mime_type | Type MIME | Valeur autorisée selon politique |
+| size_bytes | Taille en octets | Positive et limitée |
+| uploaded_at | Date d'envoi | Horodatage UTC |
+
+Le contenu binaire est conservé dans MinIO ; PostgreSQL conserve uniquement les métadonnées et la clé objet.
+
 ### 3.5 Meeting Service
 
 #### MEETING
@@ -300,7 +313,7 @@ Contrainte essentielle : un message appartient à une conversation OU à un cana
 | Auth | USER, REFRESH_TOKEN | Auth DB |
 | Gestion | ORGANIZATION, MEMBERSHIP, INVITATION | Gestion DB |
 | Project | PROJECT, PROJECT_MEMBER, BACKLOG_ITEM, SPRINT, SPRINT_BACKLOG_ITEM, TASK, TASK_HISTORY | Project DB |
-| Chat | CONVERSATION, CONVERSATION_PARTICIPANT, CHANNEL, MESSAGE | Chat DB |
+| Chat | CONVERSATION, CONVERSATION_PARTICIPANT, CHANNEL, MESSAGE, ATTACHMENT | Chat DB |
 | Meeting | MEETING, MEETING_PARTICIPANT | Meeting DB |
 | Notification | NOTIFICATION, NOTIFICATION_PREFERENCE | Notification DB |
 
