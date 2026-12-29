@@ -1,0 +1,22 @@
+erDiagram
+    USER {
+        UUID id PK
+        VARCHAR first_name
+        VARCHAR last_name
+        VARCHAR email UK
+        VARCHAR password_hash
+        VARCHAR status
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+
+    REFRESH_TOKEN {
+        UUID id PK
+        UUID user_id FK
+        VARCHAR token_hash UK
+        TIMESTAMPTZ expires_at
+        TIMESTAMPTZ revoked_at
+        TIMESTAMPTZ created_at
+    }
+
+    USER ||--o{ REFRESH_TOKEN : owns
