@@ -1,0 +1,25 @@
+erDiagram
+    MEETING {
+        UUID id PK
+        UUID project_id "External Project ID"
+        UUID created_by_user_id "External Auth ID"
+        VARCHAR title
+        VARCHAR meeting_type
+        TIMESTAMPTZ scheduled_at
+        TIMESTAMPTZ started_at
+        TIMESTAMPTZ ended_at
+        VARCHAR status
+        VARCHAR provider_room_id
+        TIMESTAMPTZ created_at
+    }
+
+    MEETING_PARTICIPANT {
+        UUID id PK
+        UUID meeting_id FK
+        UUID user_id "External Auth ID"
+        VARCHAR status
+        TIMESTAMPTZ joined_at
+        TIMESTAMPTZ left_at
+    }
+
+    MEETING ||--o{ MEETING_PARTICIPANT : includes
