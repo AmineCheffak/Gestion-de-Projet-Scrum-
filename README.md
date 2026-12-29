@@ -11,7 +11,7 @@
 Gestion des entreprises et espaces de travail, utilisateurs et permissions, projets, Product Backlog, Sprints, tâches, invitations, messagerie, canaux, appels audio/vidéo, partage d'écran et notifications.
 
 ## Architecture cible
-Architecture microservices avec API Gateway NestJS. Stack cible : React/TypeScript, NestJS, PostgreSQL, Redis, RabbitMQ, Socket.IO, WebRTC/LiveKit, MinIO, Nodemailer/SMTP, Nginx, Docker Compose et GitHub Actions.
+Architecture microservices polyglotte : **Spring Boot / Java** et **Express.js / Node.js**, avec **Spring Cloud Gateway** comme API Gateway. Stack complémentaire cible : PostgreSQL, Redis, RabbitMQ, Socket.IO, WebRTC/LiveKit, MinIO, SMTP, Nginx, Docker Compose et GitHub Actions.
 
 > **État actuel du dépôt :** documentation et workflow CI présents ; le code applicatif des microservices n'est pas encore versionné ici. Les composants décrits comme « architecture cible » sont des propositions, pas une preuve de déploiement.
 
@@ -19,14 +19,14 @@ Architecture microservices avec API Gateway NestJS. Stack cible : React/TypeScri
 
 ~~~mermaid
 flowchart LR
-  FE[React] --> GW[API Gateway]
+  FE[React + TypeScript] --> GW[Spring Cloud Gateway]
   GW <--> REDIS[(Redis Cache)]
-  GW --> AUTH[Auth Service]
-  GW --> GEST[Gestion Service]
-  GW --> PROJ[Project Service]
-  GW --> CHAT[Chat Service]
-  GW --> MEET[Meeting Service]
-  GW --> NOTIF[Notification Service]
+  GW --> AUTH[Auth Service - Spring Boot]
+  GW --> GEST[Gestion Service - Spring Boot]
+  GW --> PROJ[Project Service - Spring Boot]
+  GW --> CHAT[Chat Service - Express.js]
+  GW --> MEET[Meeting Service - Spring Boot ou Express.js]
+  GW --> NOTIF[Notification Service - Spring Boot ou Express.js]
   AUTH --> DB1[(Auth DB)]
   GEST --> DB2[(Gestion DB)]
   PROJ --> DB3[(Project DB)]
@@ -40,20 +40,21 @@ flowchart LR
   MQ -. consume .-> NOTIF
 ~~~
 
-## Stack technique cible
+## Stack technique
 
 | Couche | Technologies |
 |---|---|
 | Frontend | React, TypeScript |
-| API Gateway & Microservices | NestJS |
+| API Gateway | Spring Cloud Gateway (Java, WebFlux) |
+| Microservices Java | Spring Boot, Spring Security, Spring Data JPA / Hibernate |
+| Microservices Node.js | Express.js |
 | Base de données | PostgreSQL |
-| ORM | TypeORM |
 | Cache | Redis |
 | Message Broker | RabbitMQ |
-| Chat temps réel | Socket.IO |
+| Chat temps réel | Socket.IO (côté Express.js si retenu pour Chat Service) |
 | Audio / Vidéo | WebRTC, LiveKit |
 | Stockage fichiers | MinIO |
-| E-mails | Nodemailer, SMTP |
+| E-mails | SMTP (Spring Mail ou Nodemailer selon le service) |
 | Reverse Proxy | Nginx |
 | Conteneurisation | Docker, Docker Compose |
 | CI | GitHub Actions |
@@ -66,4 +67,4 @@ flowchart LR
 - Chaque service vérifie les permissions métier et l'isolation multi-tenant.
 
 ## Démarrage
-Le dépôt ne contient pas encore les applications NestJS/React ni leur configuration Docker. Les commandes d'installation et de lancement seront ajoutées avec les fichiers package.json et docker-compose.yml.
+Le dépôt ne contient pas encore les applications Spring Boot/Express.js/React ni leur configuration Docker. Les commandes d'installation et de lancement seront ajoutées avec les projets et leurs fichiers de configuration.
