@@ -1,0 +1,116 @@
+%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
+classDiagram
+direction TB
+class Project {
+ +UUID id
+ +UUID organizationId
+ +UUID createdByUserId
+ +String name
+ +String description
+ +ProjectStatus status
+ +Date startDate
+ +Date endDate
+ +DateTime createdAt
+ +DateTime updatedAt
+ +updateDetails()
+ +archive()
+}
+class ProjectMember {
+ +UUID id
+ +UUID projectId
+ +UUID userId
+ +ProjectRole role
+ +DateTime joinedAt
+ +DateTime leftAt
+ +changeRole(role)
+ +remove()
+}
+class BacklogItem {
+ +UUID id
+ +UUID projectId
+ +String title
+ +String description
+ +BacklogItemType itemType
+ +TaskPriority priority
+ +BacklogItemStatus status
+ +Integer productBacklogOrder
+ +DateTime createdAt
+ +DateTime updatedAt
+ +reorder(position)
+ +updateStatus(status)
+}
+class Sprint {
+ +UUID id
+ +UUID projectId
+ +String name
+ +String goal
+ +Date startDate
+ +Date endDate
+ +SprintStatus status
+ +DateTime createdAt
+ +start()
+ +complete()
+ +cancel()
+}
+class SprintBacklogItem {
+ +UUID id
+ +UUID sprintId
+ +UUID backlogItemId
+ +Integer position
+ +DateTime addedAt
+ +reorder(position)
+}
+class Task {
+ +UUID id
+ +UUID projectId
+ +UUID backlogItemId
+ +UUID sprintId
+ +UUID assignedToUserId
+ +UUID createdByUserId
+ +String title
+ +String description
+ +TaskStatus status
+ +TaskPriority priority
+ +Date dueDate
+ +DateTime createdAt
+ +DateTime updatedAt
+ +assign(userId)
+ +changeStatus(status)
+ +updateDetails()
+}
+class TaskHistory {
+ +UUID id
+ +UUID taskId
+ +UUID changedByUserId
+ +TaskStatus oldStatus
+ +TaskStatus newStatus
+ +String changeNote
+ +DateTime changedAt
+}
+class ProjectService {
+ +createProject(command) Project
+ +addMember(projectId,userId,role)
+ +createBacklogItem(command) BacklogItem
+ +planSprint(command) Sprint
+ +moveItemToSprint(itemId,sprintId)
+ +createTask(command) Task
+ +changeTaskStatus(taskId,status)
+}
+class ExternalReferences {
+ <<external>>
+ +UUID organizationId
+ +UUID userId
+}
+Project "1" *-- "0..*" ProjectMember
+Project "1" *-- "0..*" BacklogItem
+Project "1" *-- "0..*" Sprint
+Project "1" *-- "0..*" Task
+Sprint "1" *-- "0..*" SprintBacklogItem
+BacklogItem "1" -- "0..*" SprintBacklogItem
+Task "1" *-- "0..*" TaskHistory
+Task "0..*" --> "0..1" Sprint : scheduled in
+Task "0..*" --> "0..1" BacklogItem : decomposes
+Project ..> ExternalReferences : organizationId
+ProjectMember ..> ExternalReferences : userId
+Task ..> ExternalReferences : user IDs
+ProjectService ..> Project
