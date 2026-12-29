@@ -5,6 +5,7 @@
 ## Documentation
 - [System Design & Architecture](docs/architecture/system-design.md)
 - [UML — Revue et modèle de domaine](docs/uml/README.md)
+- [MLD PostgreSQL par microservice](docs/uml/mld/README.md)
 - [Cahier des charges](https://drive.google.com/file/d/1SP3YmWVShG3mvG9OU1dONClCHTFv7QXZ/view?usp=drive_link)
 
 ## Périmètre fonctionnel
