@@ -1,0 +1,64 @@
+%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
+classDiagram
+direction TB
+class Organization {
+ +UUID id
+ +String name
+ +OrganizationType type
+ +String address
+ +String contactEmail
+ +String phone
+ +DateTime createdAt
+ +DateTime updatedAt
+ +updateDetails()
+ +suspend()
+}
+class Membership {
+ +UUID id
+ +UUID userId
+ +UUID organizationId
+ +OrganizationRole role
+ +MembershipStatus status
+ +DateTime joinedAt
+ +DateTime endedAt
+ +changeRole(role)
+ +revokeAccess()
+ +reactivate()
+}
+class Invitation {
+ +UUID id
+ +UUID organizationId
+ +UUID invitedByUserId
+ +String email
+ +OrganizationRole proposedRole
+ -String tokenHash
+ +InvitationStatus status
+ +DateTime expiresAt
+ +DateTime acceptedAt
+ +accept(token)
+ +reject()
+ +isValid()
+ +expire()
+}
+class OrganizationService {
+ +createOrganization(command) Organization
+ +updateOrganization(id,command)
+ +inviteMember(command) Invitation
+ +acceptInvitation(token) Membership
+ +removeMember(membershipId)
+ +changeMemberRole(membershipId,role)
+}
+class InvitationPolicy {
+ +canInvite(actor,organization) Boolean
+ +canAssignRole(actor,role) Boolean
+}
+class UserReference {
+ <<external>>
+ +UUID userId
+}
+Organization "1" *-- "0..*" Membership : has
+Organization "1" *-- "0..*" Invitation : issues
+Membership ..> UserReference : external userId
+Invitation ..> UserReference : inviter userId
+OrganizationService ..> InvitationPolicy
+OrganizationService ..> Organization
