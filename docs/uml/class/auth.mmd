@@ -1,0 +1,47 @@
+%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
+classDiagram
+direction TB
+class User {
+ +UUID id
+ +String firstName
+ +String lastName
+ +String email
+ -String passwordHash
+ +AccountStatus status
+ +DateTime createdAt
+ +DateTime updatedAt
+ +changePassword(rawPassword)
+ +updateProfile(firstName,lastName)
+ +activate()
+ +deactivate()
+}
+class RefreshToken {
+ +UUID id
+ +UUID userId
+ +String tokenHash
+ +DateTime expiresAt
+ +DateTime revokedAt
+ +DateTime createdAt
+ +isExpired()
+ +revoke()
+}
+class AuthService {
+ +register(command) User
+ +authenticate(email,password) TokenPair
+ +refresh(refreshToken) TokenPair
+ +logout(refreshToken)
+ +validateAccessToken(token) Claims
+}
+class PasswordHasher {
+ +hash(rawPassword) String
+ +matches(rawPassword,passwordHash) Boolean
+}
+class TokenProvider {
+ +generateAccessToken(user) String
+ +generateRefreshToken(user) String
+ +verify(token) Claims
+}
+User "1" *-- "0..*" RefreshToken : owns
+AuthService ..> User : manages
+AuthService ..> PasswordHasher : hashes
+AuthService ..> TokenProvider : issues
