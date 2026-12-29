@@ -1,0 +1,45 @@
+erDiagram
+    CONVERSATIONS {
+        uuid id PK
+        varchar type
+        uuid created_by_user_id
+        timestamptz created_at
+    }
+    CONVERSATION_PARTICIPANTS {
+        uuid id PK
+        uuid conversation_id FK
+        uuid user_id
+        timestamptz joined_at
+        timestamptz left_at
+    }
+    CHANNELS {
+        uuid id PK
+        uuid project_id
+        varchar name
+        varchar visibility
+        uuid created_by_user_id
+        timestamptz created_at
+    }
+    MESSAGES {
+        uuid id PK
+        uuid conversation_id FK
+        uuid channel_id FK
+        uuid sender_user_id
+        text content
+        timestamptz sent_at
+        timestamptz edited_at
+        timestamptz deleted_at
+    }
+    ATTACHMENTS {
+        uuid id PK
+        uuid message_id FK
+        varchar file_name
+        text object_key
+        varchar mime_type
+        bigint size_bytes
+        timestamptz uploaded_at
+    }
+    CONVERSATIONS ||--o{ CONVERSATION_PARTICIPANTS : includes
+    CONVERSATIONS o|--o{ MESSAGES : contains
+    CHANNELS o|--o{ MESSAGES : contains
+    MESSAGES ||--o{ ATTACHMENTS : has
