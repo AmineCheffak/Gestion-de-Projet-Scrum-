@@ -94,6 +94,14 @@ class LocalImageStorageService {
  +load(String) Resource
  +delete(String)
 }
+class CodeVerifier {
+ <<interface>>
+ +isValidCode(secret,code) boolean
+}
+class SecretGenerator {
+ <<interface>>
+ +generate() String
+}
 class JwtConfig {
  +rsaPublicKey()
  +rsaPrivateKey()
@@ -112,7 +120,9 @@ UserController ..> UserService
 TwoFactorController ..> TwoFactorService
 UserImageController ..> UserImageService
 AuthService ..> RefreshTokenService
-AuthService ..> TwoFactorService : CodeVerifier
+AuthService ..> CodeVerifier
+TwoFactorService ..> CodeVerifier
+TwoFactorService ..> SecretGenerator
 UserImageService ..> LocalImageStorageService
 SecurityConfig ..> JwtConfig
 note for AuthController "Code present: register, login, 2FA verify. Refresh/logout controller endpoints are not present in current source."
