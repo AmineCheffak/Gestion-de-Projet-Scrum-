@@ -21,29 +21,42 @@ Le MCD décrit les entités et associations métier. Les clés étrangères tech
 
 ## 3. Dictionnaire de données
 
-### 3.1 Auth Service
+### 3.1 Auth Service (aligné sur le code actuel)
 
 #### USER
-| Attribut | Description | Règle |
+| Attribut | Description | Règle constatée |
 |---|---|---|
-| id | Identifiant du compte | Identifiant unique |
-| first_name | Prénom | Obligatoire |
-| last_name | Nom | Obligatoire |
+| id | Identifiant du compte | UUID, PK |
+| first_name / last_name | Prénom et nom | Champs du profil |
 | email | Adresse e-mail | Obligatoire, unique |
-| password_hash | Empreinte du mot de passe | Obligatoire, jamais le mot de passe brut |
-| status | État du compte | Valeur contrôlée |
-| created_at | Date de création | Horodatage UTC |
-| updated_at | Dernière modification | Horodatage UTC |
+| password_hash | Empreinte du mot de passe | BCrypt dans le code |
+| role | Rôle global | USER, ADMIN, COMPANY_ADMIN |
+| status | État du compte | ACTIVE, INACTIVE, BLOCKED, PENDING_VERIFICATION |
+| two_factor_enabled | 2FA activée | Booléen |
+| two_factor_secret | Secret TOTP | Présent dans l'entité ; actuellement stocké en clair, à chiffrer |
+| created_at / updated_at | Dates d'audit | Instant |
 
 #### REFRESH_TOKEN
-| Attribut | Description | Règle |
+| Attribut | Description | Règle constatée |
 |---|---|---|
-| id | Identifiant du token | Identifiant unique |
-| user_id | Compte propriétaire | Référence locale vers USER |
-| token_hash | Empreinte du refresh token | Unique, jamais le token brut |
+| id | Identifiant du token | UUID, PK |
+| user_id | Compte propriétaire | FK locale vers USER |
+| token | Empreinte du refresh token | SHA-256 encodé Base64, unique ; token brut non persisté |
 | expires_at | Expiration | Obligatoire |
-| revoked_at | Date de révocation | NULL si actif |
-| created_at | Date de création | Horodatage UTC |
+| revoked | Révocation | Booléen, pas revoked_at |
+| created_at | Date de création | Instant |
+
+#### USER_IMAGE
+| Attribut | Description | Règle constatée |
+|---|---|---|
+| id | Identifiant image | UUID, PK |
+| user_id | Compte propriétaire | FK locale, unique (OneToOne) |
+| url | Chemin relatif du fichier | Obligatoire ; fichier stocké sur disque, pas en DB |
+| created_at / updated_at | Dates d'audit | LocalDateTime dans l'entité |
+
+Relations : USER 1 — 0..N REFRESH_TOKEN ; USER 1 — 0..1 USER_IMAGE.
+
+**Note d'implémentation :** Auth utilise MariaDB dans application.yaml et Docker Compose. Le MCD/MLD Auth décrit les Entities JPA réellement présentes ; les clés RSA sont des secrets runtime et ne sont pas des entités métier.
 
 ### 3.2 Gestion Service
 
