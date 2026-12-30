@@ -23,7 +23,7 @@ erDiagram
     }
     USER_IMAGES {
         UUID id PK
-        UUID user_id FK_UK "NOT NULL; UNIQUE"
+        UUID user_id FK "NOT NULL; UNIQUE"
         VARCHAR url "length 500; NOT NULL; relative filesystem path"
         DATETIME created_at "populated by @PrePersist; nullable in JPA mapping"
         DATETIME updated_at "populated by @PrePersist/@PreUpdate; nullable in JPA mapping"
