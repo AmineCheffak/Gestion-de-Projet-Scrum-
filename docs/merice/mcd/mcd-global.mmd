@@ -9,7 +9,18 @@ erDiagram
         STRING last_name
         STRING email UK
         STRING password_hash
-        ENUM account_status
+        ENUM role
+        ENUM status
+        BOOLEAN two_factor_enabled
+        STRING two_factor_secret
+        DATETIME created_at
+        DATETIME updated_at
+    }
+
+    USER_IMAGE {
+        UUID id PK
+        UUID user_id UK
+        STRING url
         DATETIME created_at
         DATETIME updated_at
     }
@@ -19,7 +30,7 @@ erDiagram
         UUID user_id
         STRING token_hash UK
         DATETIME expires_at
-        DATETIME revoked_at
+        BOOLEAN revoked
         DATETIME created_at
     }
 
@@ -243,6 +254,7 @@ erDiagram
     %% RELATIONS
     %% =========================
     USER ||--o{ REFRESH_TOKEN : owns
+    USER ||--o| USER_IMAGE : has_profile_image
     USER ||--o{ MEMBERSHIP : joins
     ORGANIZATION ||--o{ MEMBERSHIP : contains
     ORGANIZATION ||--o{ INVITATION : sends
