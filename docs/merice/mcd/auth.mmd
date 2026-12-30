@@ -1,4 +1,4 @@
-%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
+%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#21262d','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
 erDiagram
     USER {
         UUID id PK
@@ -6,18 +6,27 @@ erDiagram
         VARCHAR last_name
         VARCHAR email UK
         VARCHAR password_hash
-        VARCHAR status
-        TIMESTAMPTZ created_at
-        TIMESTAMPTZ updated_at
+        ENUM role "USER, ADMIN, COMPANY_ADMIN"
+        ENUM status "ACTIVE, INACTIVE, BLOCKED, PENDING_VERIFICATION"
+        BOOLEAN two_factor_enabled
+        VARCHAR two_factor_secret
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
     }
-
     REFRESH_TOKEN {
         UUID id PK
         UUID user_id FK
         VARCHAR token_hash UK
-        TIMESTAMPTZ expires_at
-        TIMESTAMPTZ revoked_at
-        TIMESTAMPTZ created_at
+        TIMESTAMP expires_at
+        BOOLEAN revoked
+        TIMESTAMP created_at
     }
-
+    USER_IMAGE {
+        UUID id PK
+        UUID user_id FK_UK
+        VARCHAR url
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
     USER ||--o{ REFRESH_TOKEN : owns
+    USER ||--o| USER_IMAGE : has
