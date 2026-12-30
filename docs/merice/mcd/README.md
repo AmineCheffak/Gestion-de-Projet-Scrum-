@@ -11,7 +11,7 @@
 
 | Microservice | Diagramme | Entités principales |
 |---|---|---|
-| Auth | [auth.mmd](auth.mmd) | USER, REFRESH_TOKEN |
+| Auth | [auth.mmd](auth.mmd) | USER, REFRESH_TOKEN, USER_IMAGE |
 | Gestion | [gestion.mmd](gestion.mmd) | ORGANIZATION, MEMBERSHIP, INVITATION |
 | Project | [project.mmd](project.mmd) | PROJECT, PROJECT_MEMBER, BACKLOG_ITEM, SPRINT, SPRINT_BACKLOG_ITEM, TASK, TASK_HISTORY |
 | Chat | [chat.mmd](chat.mmd) | CONVERSATION, CONVERSATION_PARTICIPANT, CHANNEL, MESSAGE, ATTACHMENT |
@@ -20,23 +20,24 @@
 
 ## 3. Conventions de lecture
 
-- PK : clé primaire de l'entité.
-- FK : clé étrangère vers une entité de la même base de données uniquement.
-- UK : attribut unique.
-- External ... ID : identifiant d'un autre microservice ; ce n'est jamais une FK SQL inter-base.
+- PK : identifiant de l'entité.
+- FK : référence à une autre entité du même microservice.
+- UK : propriété unique.
+- Les types du MCD sont des domaines conceptuels (Identifiant, AdresseEmail, RoleUtilisateur, DateHeure, etc.), pas des types SQL.
+- Les types SQL, longueurs, nullabilité, contraintes physiques et index sont détaillés dans le MLD.
 - o{ : zéro à plusieurs ; || : exactement un ; o| : zéro ou un.
 
-Les diagrammes utilisent le même format Mermaid erDiagram que le reste des diagrammes UML du dépôt et sont prévisualisables directement dans GitHub.
+Les diagrammes utilisent Mermaid erDiagram et sont prévisualisables directement dans GitHub.
 
 ## 4. Principes de séparation des données
 
 1. Chaque microservice possède sa base et ses entités.
 2. Aucun lien FK SQL ne traverse les bases.
-3. Les UUID externes sont validés par API interne ou par événements RabbitMQ.
+3. Les UUID externes sont des références logiques, jamais des FK inter-bases.
 4. Les règles métier qui traversent plusieurs services sont garanties par orchestration, événements et contrôles d'autorisation.
 5. Pour Chat, un message est rattaché soit à une conversation, soit à un canal ; jamais aux deux. Cette règle XOR doit être imposée par une contrainte SQL CHECK.
 6. Pour les pièces jointes, PostgreSQL conserve les métadonnées et MinIO conserve le contenu binaire.
 
 ## 5. Correspondance avec les MLD
 
-Les MCD expriment les entités et associations métier. Les types SQL, contraintes d'implémentation, index et détails relationnels sont précisés dans [MLD par microservice](../mld/README.md).
+Le MCD exprime les concepts métier et leurs associations, sans imposer de type SQL. Le MLD transforme ces concepts en tables, colonnes, clés, contraintes et types adaptés au moteur de base de données. Voir [MLD par microservice](../mld/README.md).
