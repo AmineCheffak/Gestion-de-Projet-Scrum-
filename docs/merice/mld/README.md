@@ -107,7 +107,7 @@ Diagramme : [gestion.mmd](gestion.mmd).
 | Table | Colonnes essentielles | Contraintes |
 |---|---|---|
 | projects | id, organization_id, name, description, status, dates, created_by_user_id | PK |
-| project_members | id, project_id, user_id, project_role, joined_at | FK locale project_id, UNIQUE(project_id, user_id) |
+| project_members | id, project_id, user_id, project_role, joined_at, left_at | FK locale project_id ; unicité du membre actif par projet (index unique partiel si réadhésion historique permise) |
 | sprints | id, project_id, name, goal, dates, status | FK locale project_id, end_date >= start_date |
 | backlog_items | id, project_id, title, description, item_type, priority, status, product_backlog_order | FK locale project_id |
 | sprint_backlog_items | id, sprint_id, backlog_item_id, position, added_at | FK locales Sprint/BacklogItem, UNIQUE(sprint_id, backlog_item_id) |
@@ -118,7 +118,7 @@ organization_id, user_id, created_by_user_id, assigned_to_user_id et changed_by_
 
 Index recommandés : projects(organization_id, status), project_members(user_id), sprints(project_id, status), backlog_items(project_id, status, priority), tasks(project_id, status), tasks(assigned_to_user_id, status), task_history(task_id, changed_at DESC).
 
-Règles : Sprint et BacklogItem associés au Sprint Backlog doivent appartenir au même projet ; une tâche assignée doit être membre du projet ; un sprint fermé ne reçoit plus de tâches actives sans action métier explicite.
+Règles : Sprint et BacklogItem associés au Sprint Backlog doivent appartenir au même projet ; une tâche assignée doit être membre actif du projet ; un sprint fermé ne reçoit plus de tâches actives sans action métier explicite. backlog_item_id et sprint_id sont facultatifs dans TASK ; si renseignés, ils doivent appartenir au même project_id que la tâche. Ajouter UNIQUE(sprint_id, backlog_item_id), et UNIQUE(sprint_id, position) si la position est unique. end_date doit être >= start_date pour Project et Sprint.
 
 Diagramme : [project.mmd](project.mmd).
 
