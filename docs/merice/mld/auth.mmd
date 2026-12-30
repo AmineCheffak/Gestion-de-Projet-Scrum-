@@ -2,20 +2,20 @@
 erDiagram
     USERS {
         UUID id PK
-        VARCHAR(255) first_name "NULL"
-        VARCHAR(255) last_name "NULL"
-        VARCHAR(255) email UK "NOT NULL"
-        VARCHAR(255) password_hash "NOT NULL"
-        VARCHAR(255) role "NOT NULL; ENUM STRING"
-        VARCHAR(255) status "NOT NULL; ENUM STRING"
+        VARCHAR first_name "length 255; NULL"
+        VARCHAR last_name "length 255; NULL"
+        VARCHAR email UK "length 255; NOT NULL"
+        VARCHAR password_hash "length 255; NOT NULL"
+        VARCHAR role "length 255; NOT NULL; ENUM STRING"
+        VARCHAR status "length 255; NOT NULL; ENUM STRING"
         BOOLEAN two_factor_enabled "NOT NULL; default false"
-        VARCHAR(255) two_factor_secret "NULL"
+        VARCHAR two_factor_secret "length 255; NULL"
         TIMESTAMP created_at "NOT NULL"
         TIMESTAMP updated_at "NOT NULL"
     }
     REFRESH_TOKENS {
         UUID id PK
-        VARCHAR(500) token UK "NOT NULL; SHA-256 hash, never raw token"
+        VARCHAR token UK "length 500; NOT NULL; SHA-256 hash, never raw token"
         TIMESTAMP expires_at "NOT NULL"
         BOOLEAN revoked "NOT NULL; default false"
         UUID user_id FK "NOT NULL"
@@ -24,9 +24,9 @@ erDiagram
     USER_IMAGES {
         UUID id PK
         UUID user_id FK_UK "NOT NULL; UNIQUE"
-        VARCHAR(500) url "NOT NULL; relative filesystem path"
-        DATETIME created_at
-        DATETIME updated_at
+        VARCHAR url "length 500; NOT NULL; relative filesystem path"
+        DATETIME created_at "populated by @PrePersist; nullable in JPA mapping"
+        DATETIME updated_at "populated by @PrePersist/@PreUpdate; nullable in JPA mapping"
     }
     USERS ||--o{ REFRESH_TOKENS : owns
     USERS ||--o| USER_IMAGES : has_profile_image
