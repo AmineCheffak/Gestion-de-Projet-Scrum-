@@ -213,13 +213,13 @@ sequenceDiagram
 
 | Chemin public | Service cible | Fonction |
 |---|---|---|
-| /api/v1/auth/** | Auth Service | Register, login, refresh, logout et 2FA |
+| /api/v1/auth/register, /login, /2fa/** | Auth Service | Register, login, 2FA (routes déclarées dans les Controllers) |
 | /api/v1/users/** | Auth Service | Profils et utilisateurs |
 | /api/v1/organizations/** | Gestion Service | Organisations et membres |
 | /api/v1/projects/** | Project Service | Projets et Scrum |
 | /api/v1/chat/** | Chat Service | Conversations et canaux |
 
-Les routes des autres services sont des routes d'architecture cible : elles ne doivent être activées que lorsque les services correspondants sont disponibles et configurés.
+Les routes des autres services sont des routes d'architecture cible : elles ne doivent être activées que lorsque les services correspondants sont disponibles et configurés. Les méthodes refresh/logout existent dans AuthService, mais leurs mappings HTTP ne sont pas encore déclarés dans AuthController ; les chemins correspondants ne sont donc pas disponibles via HTTP à ce stade.
 
 ## 8. Cycle de vie du Refresh Token
 
@@ -342,6 +342,8 @@ Le fichier auth-service/docker-compose.yaml démarre deux conteneurs :
 - **auth-service** : construit l'image Java à partir du Dockerfile et expose le port 8081 ;
 - **mariadb** : utilise MariaDB 11.4, attend son healthcheck avant le démarrage de l'API et conserve les données dans le volume Docker mariadb_data.
 
+> **Prérequis JWT non encore automatisé :** JwtConfig exige `classpath:keys/private.pem`, mais la clé privée n'est pas versionnée (à juste titre) et le Compose actuel ne la monte pas. Avant de démarrer dans un environnement propre, fournir la clé privée par un secret/fichier monté en lecture seule et adapter JwtConfig pour charger ce chemin externe. Sans cette étape, le contexte Spring peut échouer au démarrage.
+
 ### 1. Préparer la configuration
 
 Depuis la racine du dépôt :
@@ -407,7 +409,7 @@ Vérifier l'état de MariaDB avec docker compose ps et ses logs avant de diagnos
 - Ajouter des tests d'intégration avec une base de données isolée.
 - Vérifier les limites de taille et le type réel des fichiers image téléversés.
 - Revoir les niveaux de logs et la configuration JPA pour un profil production.
-- Documenter les routes de refresh/logout avec leurs DTO et comportements réels.
+- Ajouter les mappings HTTP refresh/logout (les méthodes de service et DTO existent, mais les routes ne sont pas encore exposées).
 
 ## 13. Technologies
 
