@@ -13,7 +13,7 @@ Ses responsabilités principales :
 - consultation et mise à jour du profil utilisateur ;
 - gestion de l'image de profil.
 
-> Cette documentation décrit le code présent dans `auth-service`. Le raccordement effectif à l'API Gateway et aux autres microservices doit être vérifié séparément.
+> L'API Gateway est le point d'entrée de la plateforme. Le diagramme ci-dessous documente son rôle dans le parcours HTTP vers Auth Service. Les règles métier et les autorisations liées à l'utilisateur restent vérifiées par le microservice.
 
 ## 2. Architecture en couches
 
@@ -166,7 +166,62 @@ flowchart TD
 
 Les endpoints annotés `@PreAuthorize("hasRole('ADMIN')")` sont réservés aux administrateurs. Le contrôleur utilisateur applique également des règles pour limiter l'accès au profil personnel, sauf pour l'administrateur.
 
-## 7. Cycle de vie du Refresh Token
+
+## 7. API Gateway — point d'entrée de la plateforme
+
+Le frontend ne doit pas appeler directement chaque microservice. Il envoie ses requêtes HTTP vers **Spring Cloud Gateway**, qui applique les politiques transversales puis route chaque requête vers le service propriétaire de la fonctionnalité.
+
+~~~mermaid
+flowchart LR
+    FE["Frontend / Client"] -->|"HTTP / HTTPS"| GW["API Gateway<br/>Spring Cloud Gateway"]
+    GW -->|"POST /api/v1/auth/**"| AUTH["Auth Service<br/>Spring Boot"]
+    AUTH -->|"JPA"| DB[("MariaDB")]
+    GW -. "Routes futures selon disponibilité" .-> OTHER["Autres microservices<br/>Gestion · Project · Chat · Meeting · Notification"]
+    AUTH -. "JWT signé" .-> GW
+~~~
+
+### Responsabilités du Gateway
+
+- **Routage** : associer un chemin HTTP à l'instance du microservice cible.
+- **Sécurité transversale** : appliquer les filtres JWT si configurés et rejeter les requêtes non authentifiées.
+- **CORS** : contrôler les origines autorisées du frontend.
+- **Rate limiting** : limiter les requêtes abusives, éventuellement avec Redis.
+- **Observabilité** : propager un correlation ID et journaliser les métadonnées utiles sans exposer les tokens.
+- **Gestion réseau** : configurer timeouts et réponses d'erreur cohérentes.
+
+Le Gateway ne remplace pas la sécurité de Auth Service : le service valide lui-même le JWT avec Spring Security et reste responsable des règles d'accès à ses ressources. Une requête peut donc traverser le Gateway puis être refusée par le service avec **401** (non authentifiée) ou **403** (non autorisée).
+
+### Exemple de parcours Login
+
+~~~mermaid
+sequenceDiagram
+    actor Client
+    participant GW as API Gateway
+    participant Auth as Auth Service
+    participant DB as MariaDB
+    Client->>GW: POST /api/v1/auth/login
+    GW->>GW: Filtres transversaux / routage
+    GW->>Auth: Transmettre la requête vers Auth
+    Auth->>DB: Rechercher l'utilisateur
+    DB-->>Auth: Utilisateur
+    Auth->>Auth: Vérifier BCrypt et 2FA
+    Auth-->>GW: LoginResponse + tokens ou challenge
+    GW-->>Client: Réponse HTTP
+~~~
+
+### Exemple de table de routage
+
+| Chemin public | Service cible | Fonction |
+|---|---|---|
+| /api/v1/auth/** | Auth Service | Register, login, refresh, logout et 2FA |
+| /api/v1/users/** | Auth Service | Profils et utilisateurs |
+| /api/v1/organizations/** | Gestion Service | Organisations et membres |
+| /api/v1/projects/** | Project Service | Projets et Scrum |
+| /api/v1/chat/** | Chat Service | Conversations et canaux |
+
+Les routes des autres services sont des routes d'architecture cible : elles ne doivent être activées que lorsque les services correspondants sont disponibles et configurés.
+
+## 8. Cycle de vie du Refresh Token
 
 ```mermaid
 flowchart TD
@@ -184,7 +239,7 @@ flowchart TD
 
 Les tests de `RefreshTokenService` couvrent notamment les tokens expirés, révoqués, inconnus, les utilisateurs bloqués, la validation et la révocation. Le comportement exact de rotation doit être confirmé dans l'implémentation du service.
 
-## 8. API utilisateur
+## 9. API utilisateur
 
 Base path : `/api/v1/users`
 
@@ -209,7 +264,7 @@ Base path : `/api/v1/users/me/image`
 | GET | `/file` | Récupérer le fichier image |
 | DELETE | `/` | Supprimer l'image |
 
-## 9. Stratégie de tests
+## 10. Stratégie de tests
 
 Le projet utilise JUnit 5, Mockito et MockMvc.
 
@@ -279,7 +334,72 @@ Les rapports Surefire sont générés dans `target/surefire-reports/`.
 
 **Important :** les tests unitaires et MockMvc ne prouvent pas à eux seuls que l'application fonctionne avec une vraie base MariaDB. Des tests d'intégration (par exemple avec Testcontainers) sont recommandés pour valider les repositories, migrations/schéma et échanges entre composants.
 
-## 10. Points de vigilance avant la production
+
+## 11. Docker — construire et gérer Auth Service
+
+Le fichier auth-service/docker-compose.yaml démarre deux conteneurs :
+
+- **auth-service** : construit l'image Java à partir du Dockerfile et expose le port 8081 ;
+- **mariadb** : utilise MariaDB 11.4, attend son healthcheck avant le démarrage de l'API et conserve les données dans le volume Docker mariadb_data.
+
+### 1. Préparer la configuration
+
+Depuis la racine du dépôt :
+
+~~~bash
+cd auth-service
+cp .env.example .env
+~~~
+
+Modifier .env et renseigner des valeurs locales fortes pour DB_USERNAME, DB_PASSWORD et DB_ROOT_PASSWORD. Ne jamais committer le vrai fichier .env.
+
+### 2. Construire et démarrer
+
+~~~bash
+docker compose up -d --build
+~~~
+
+### 3. Vérifier les conteneurs et les logs
+
+~~~bash
+docker compose ps
+docker compose logs -f auth-service
+docker compose logs -f mariadb
+~~~
+
+### 4. Redémarrer ou reconstruire
+
+~~~bash
+docker compose restart auth-service
+docker compose up -d --build auth-service
+~~~
+
+### 5. Arrêter l'environnement
+
+~~~bash
+docker compose stop
+~~~
+
+Pour arrêter et supprimer les conteneurs/réseaux créés par Compose sans supprimer les données persistées :
+
+~~~bash
+docker compose down
+~~~
+
+> **Attention aux données :** docker compose down -v supprime aussi le volume mariadb_data et donc les données locales de la base. Ne l'utiliser que si la suppression complète de la base est volontaire.
+
+### 6. Ports et dépannage
+
+| Élément | Port hôte | Port conteneur |
+|---|---:|---:|
+| Auth Service | 8081 | 8081 |
+| MariaDB | 3306 | 3306 |
+
+Si le port **3306** est déjà utilisé par une MariaDB installée localement, arrêter ce service local ou modifier le mapping Compose en 3307:3306. Dans ce second cas, l'application dans Docker continue d'utiliser mariadb:3306 sur le réseau Compose ; seul l'accès depuis l'hôte utilise le port 3307.
+
+Vérifier l'état de MariaDB avec docker compose ps et ses logs avant de diagnostiquer un échec de connexion de l'API.
+
+## 12. Points de vigilance avant la production
 
 - Ne jamais publier le fichier de clé privée JWT, les mots de passe ou les fichiers `.env`.
 - Injecter les secrets via des variables d'environnement ou un gestionnaire de secrets.
@@ -289,6 +409,6 @@ Les rapports Surefire sont générés dans `target/surefire-reports/`.
 - Revoir les niveaux de logs et la configuration JPA pour un profil production.
 - Documenter les routes de refresh/logout avec leurs DTO et comportements réels.
 
-## 11. Technologies
+## 13. Technologies
 
 Java 21 · Spring Boot · Spring Security · Spring Data JPA · Hibernate · MariaDB · JWT/OAuth2 Resource Server · BCrypt · TOTP · JUnit 5 · Mockito · MockMvc · Maven
