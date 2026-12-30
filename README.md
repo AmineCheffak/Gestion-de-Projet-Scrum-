@@ -4,9 +4,11 @@
 
 ## Documentation
 - [System Design & Architecture](docs/architecture/system-design.md)
-- [Auth Service — Architecture, API & Tests](docs/auth-service/README.md)
+- [Auth Service — Architecture, API, Gateway, Docker & Tests](docs/auth-service/README.md)
+- [Revue technique Auth, MCD/MLD et UML](docs/reviews/auth-service-and-data-model-review.md)
 - [UML — Revue et modèle de domaine](docs/uml/README.md)
-- [Data Model Design — MLD par microservice](docs/uml/mld/README.md)
+- [MCD — Modèles conceptuels](docs/merice/mcd/README.md)
+- [MLD — Modèles logiques](docs/merice/mld/README.md)
 - [Cahier des charges](https://drive.google.com/file/d/1SP3YmWVShG3mvG9OU1dONClCHTFv7QXZ/view?usp=drive_link)
 
 ## Périmètre fonctionnel
@@ -15,7 +17,7 @@ Gestion des entreprises et espaces de travail, utilisateurs et permissions, proj
 ## Architecture cible
 Architecture microservices polyglotte : **Spring Boot / Java** et **Express.js / Node.js**, avec **Spring Cloud Gateway** comme API Gateway. Stack complémentaire cible : PostgreSQL, Redis, RabbitMQ, Socket.IO, WebRTC/LiveKit, MinIO, SMTP, Nginx, Docker Compose et GitHub Actions.
 
-> **Architecture :** l'API Gateway est le point d'entrée HTTP de la plateforme et route les requêtes vers les microservices. Le dépôt versionne Auth Service ainsi que son Dockerfile et son Docker Compose pour MariaDB. Les routes des autres microservices représentent les intégrations prévues et doivent être activées avec leurs services.
+> **Architecture :** l'API Gateway est le point d'entrée HTTP de la plateforme et route les requêtes vers les microservices. Le dépôt versionne Auth Service ainsi que son Dockerfile et son Docker Compose pour MariaDB. Le Gateway est documenté comme point d'entrée architectural ; son code de déploiement n'est pas encore versionné ici. Les routes des autres microservices représentent les intégrations prévues et doivent être activées avec leurs services.
 
 ## Vue d'architecture
 
@@ -51,7 +53,7 @@ flowchart LR
 | API Gateway | Spring Cloud Gateway (Java, WebFlux) |
 | Microservices Java | Spring Boot, Spring Security, Spring Data JPA / Hibernate |
 | Microservices Node.js | Express.js |
-| Base de données | PostgreSQL |
+| Base de données cible | PostgreSQL (services futurs) ; MariaDB (Auth actuel) |
 | Cache | Redis |
 | Message Broker | RabbitMQ |
 | Chat temps réel | Socket.IO (côté Express.js si retenu pour Chat Service) |
