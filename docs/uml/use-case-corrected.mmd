@@ -51,10 +51,10 @@ flowchart LR
     DEV --> UC16
     DEV --> UC18
     INV --> UC9
-    UC1 -. "public" .- MA
-    UC1 -. "public" .- CA
-    UC2 -. "public" .- DEV
-    UC3 -. "authenticated" .- DEV
-    UC4 -. "authenticated" .- DEV
+    MA -->|public| UC1
+    CA -->|public| UC1
+    DEV -->|public| UC2
+    DEV -->|authenticated| UC3
+    DEV -->|authenticated| UC4
     UC17 --- UC16
     UC19 --- UC8
