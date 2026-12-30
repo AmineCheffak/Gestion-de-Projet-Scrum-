@@ -4,6 +4,7 @@
 
 ## Documentation
 - [System Design & Architecture](docs/architecture/system-design.md)
+- [Auth Service — Architecture, API & Tests](docs/auth-service/README.md)
 - [UML — Revue et modèle de domaine](docs/uml/README.md)
 - [Data Model Design — MLD par microservice](docs/uml/mld/README.md)
 - [Cahier des charges](https://drive.google.com/file/d/1SP3YmWVShG3mvG9OU1dONClCHTFv7QXZ/view?usp=drive_link)
@@ -14,7 +15,7 @@ Gestion des entreprises et espaces de travail, utilisateurs et permissions, proj
 ## Architecture cible
 Architecture microservices polyglotte : **Spring Boot / Java** et **Express.js / Node.js**, avec **Spring Cloud Gateway** comme API Gateway. Stack complémentaire cible : PostgreSQL, Redis, RabbitMQ, Socket.IO, WebRTC/LiveKit, MinIO, SMTP, Nginx, Docker Compose et GitHub Actions.
 
-> **État actuel du dépôt :** documentation et workflow CI présents ; le code applicatif des microservices n'est pas encore versionné ici. Les composants décrits comme « architecture cible » sont des propositions, pas une preuve de déploiement.
+> **État actuel du dépôt :** le code de `auth-service` et la documentation sont versionnés. Les autres composants décrits comme « architecture cible » restent des propositions tant que leur code et leur intégration ne sont pas présents et vérifiés.
 
 ## Vue d'architecture
 
