@@ -1,6 +1,6 @@
 # Data Model Design — MLD par microservice
 
-> **Statut : modèle logique cible.** Ce document définit la structure relationnelle proposée pour PostgreSQL. Il complète le [System Design](../../architecture/system-design.md) avec le même découpage par services, responsabilités et règles d'architecture. Les tables ne sont pas déclarées comme déjà implémentées.
+> **Statut : modèle logique de référence, à distinguer selon l'implémentation.** Auth Service utilise actuellement MariaDB/JPA ; son MLD est aligné sur les Entities présentes. Les autres services et leurs modèles restent des conceptions cibles (PostgreSQL proposé). Aucune table Project n'est encore implémentée dans ce dépôt.
 
 ## 1. Objectifs et principes
 
@@ -42,7 +42,7 @@ flowchart TB
 
 | Service | Stack cible | Propriétaire des données | MLD |
 |---|---|---|---|
-| Auth | Spring Boot | Comptes, identifiants, refresh tokens | [auth.mmd](auth.mmd) |
+| Auth | Spring Boot + MariaDB (actuel) | Users, rôles, statut, 2FA, refresh tokens, images de profil | [auth.mmd](auth.mmd) |
 | Gestion | Spring Boot | Organisations, adhésions, invitations | [gestion.mmd](gestion.mmd) |
 | Project | Spring Boot | Projets, membres, backlog, sprints, tâches | [project.mmd](project.mmd) |
 | Chat | Express.js + Socket.IO | Conversations, participants, canaux, messages, pièces jointes | [chat.mmd](chat.mmd) |
@@ -64,18 +64,21 @@ flowchart TB
 
 Conventions : tables/colonnes en snake_case ; chaque table possède une PK UUID ; FK locales uniquement ; timestamps created_at/updated_at selon le cycle de vie ; contraintes UNIQUE, NOT NULL, CHECK ; index sur les colonnes de filtre, jointure et tri. Les statuts sont contrôlés par ENUM PostgreSQL ou VARCHAR + CHECK et transitions validées côté métier.
 
-## 4. Auth Service — Spring Boot
+## 4. Auth Service — Spring Boot + MariaDB (implémentation actuelle)
 
-**Responsabilité :** inscription, authentification, profil d'identité minimal, émission et révocation des refresh tokens.
+**Responsabilité constatée :** inscription, authentification, rôles globaux, état du compte, 2FA TOTP, refresh-token persistence et métadonnées d'images de profil.
 
-| Table | Colonnes essentielles | Contraintes |
+| Table | Colonnes essentielles | Contraintes constatées dans JPA |
 |---|---|---|
-| users | id, first_name, last_name, email, password_hash, status, timestamps | PK, email UNIQUE NOT NULL |
-| refresh_tokens | id, user_id, token_hash, expires_at, revoked_at, created_at | FK locale user_id, token_hash UNIQUE |
+| users | id, first_name, last_name, email, password_hash, role, status, two_factor_enabled, two_factor_secret, created_at, updated_at | PK, email UNIQUE NOT NULL |
+| refresh_tokens | id, token, expires_at, revoked, user_id, created_at | PK, token UNIQUE, FK locale user_id |
+| user_images | id, user_id, url, created_at, updated_at | PK, user_id UNIQUE NOT NULL |
 
-Un User possède zéro à plusieurs RefreshTokens. Index recommandés : users(lower(email)) si l'e-mail n'est pas normalisé avant insertion ; refresh_tokens(user_id) ; refresh_tokens(expires_at).
+Le champ `refresh_tokens.token` contient le SHA-256 du token brut (pas le token brut). La révocation est représentée par un booléen `revoked`, pas par `revoked_at`. Le secret TOTP existe dans `users.two_factor_secret` ; le code actuel le stocke en clair, ce qui doit être corrigé par chiffrement au repos. L'image elle-même est stockée sur le filesystem ; `user_images.url` conserve le chemin relatif.
 
-Sécurité : Argon2id ou bcrypt pour password_hash. Stocker uniquement le hash du refresh token. Révoquer/faire tourner les refresh tokens au renouvellement et au logout.
+Relations : User 1 — 0..N RefreshTokens ; User 1 — 0..1 UserImage.
+
+Le projet Auth utilise MariaDB dans application.yaml et docker-compose.yaml. Les autres services peuvent adopter PostgreSQL comme cible, mais cela ne décrit pas la base actuelle d'Auth.
 
 Diagramme : [auth.mmd](auth.mmd).
 
