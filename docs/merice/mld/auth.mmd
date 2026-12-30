@@ -1,32 +1,32 @@
-%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
+%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#21262d','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
 erDiagram
     USERS {
         UUID id PK
-        VARCHAR first_name
-        VARCHAR last_name
-        VARCHAR email UK
-        VARCHAR password_hash
-        VARCHAR role
-        VARCHAR status
-        BOOLEAN two_factor_enabled
-        VARCHAR two_factor_secret
-        TIMESTAMP created_at
-        TIMESTAMP updated_at
+        VARCHAR(255) first_name "NULL"
+        VARCHAR(255) last_name "NULL"
+        VARCHAR(255) email UK "NOT NULL"
+        VARCHAR(255) password_hash "NOT NULL"
+        VARCHAR(255) role "NOT NULL; ENUM STRING"
+        VARCHAR(255) status "NOT NULL; ENUM STRING"
+        BOOLEAN two_factor_enabled "NOT NULL; default false"
+        VARCHAR(255) two_factor_secret "NULL"
+        TIMESTAMP created_at "NOT NULL"
+        TIMESTAMP updated_at "NOT NULL"
     }
     REFRESH_TOKENS {
         UUID id PK
-        VARCHAR token UK "SHA-256 hash, not raw token"
-        TIMESTAMP expires_at
-        BOOLEAN revoked
-        UUID user_id FK
-        TIMESTAMP created_at
+        VARCHAR(500) token UK "NOT NULL; SHA-256 hash, never raw token"
+        TIMESTAMP expires_at "NOT NULL"
+        BOOLEAN revoked "NOT NULL; default false"
+        UUID user_id FK "NOT NULL"
+        TIMESTAMP created_at "NOT NULL"
     }
     USER_IMAGES {
         UUID id PK
-        UUID user_id FK_UK
-        VARCHAR url
-        TIMESTAMP created_at
-        TIMESTAMP updated_at
+        UUID user_id FK_UK "NOT NULL; UNIQUE"
+        VARCHAR(500) url "NOT NULL; relative filesystem path"
+        DATETIME created_at
+        DATETIME updated_at
     }
     USERS ||--o{ REFRESH_TOKENS : owns
     USERS ||--o| USER_IMAGES : has_profile_image
