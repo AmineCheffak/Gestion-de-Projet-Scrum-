@@ -6,16 +6,27 @@ erDiagram
         VARCHAR last_name
         VARCHAR email UK
         VARCHAR password_hash
+        VARCHAR role
         VARCHAR status
-        TIMESTAMPTZ created_at
-        TIMESTAMPTZ updated_at
+        BOOLEAN two_factor_enabled
+        VARCHAR two_factor_secret
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
     }
     REFRESH_TOKENS {
         UUID id PK
+        VARCHAR token UK "SHA-256 hash, not raw token"
+        TIMESTAMP expires_at
+        BOOLEAN revoked
         UUID user_id FK
-        VARCHAR token_hash UK
-        TIMESTAMPTZ expires_at
-        TIMESTAMPTZ revoked_at
-        TIMESTAMPTZ created_at
+        TIMESTAMP created_at
+    }
+    USER_IMAGES {
+        UUID id PK
+        UUID user_id FK_UK
+        VARCHAR url
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
     }
     USERS ||--o{ REFRESH_TOKENS : owns
+    USERS ||--o| USER_IMAGES : has_profile_image
