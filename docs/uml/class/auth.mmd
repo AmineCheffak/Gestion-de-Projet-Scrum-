@@ -7,41 +7,112 @@ class User {
  +String lastName
  +String email
  -String passwordHash
- +AccountStatus status
- +DateTime createdAt
- +DateTime updatedAt
- +changePassword(rawPassword)
- +updateProfile(firstName,lastName)
- +activate()
- +deactivate()
+ +Role role
+ +UserStatus status
+ +boolean twoFactorEnabled
+ -String twoFactorSecret
+ +Instant createdAt
+ +Instant updatedAt
+ +getAuthorities()
+ +isEnabled()
 }
 class RefreshToken {
  +UUID id
- +UUID userId
- +String tokenHash
- +DateTime expiresAt
- +DateTime revokedAt
- +DateTime createdAt
- +isExpired()
- +revoke()
+ -String token
+ +Instant expiresAt
+ +boolean revoked
+ +User user
+ +Instant createdAt
+}
+class UserImage {
+ +UUID id
+ +User user
+ +String url
+ +LocalDateTime createdAt
+ +LocalDateTime updatedAt
+}
+class AuthController {
+ +register(CreateUserRequest) GlobalResponse
+ +login(LoginRequest) GlobalResponse
+ +verifyTwoFactor(TwoFactorVerifyRequest) GlobalResponse
+}
+class UserController {
+ +getCurrentUser(Jwt) GlobalResponse
+ +findAll() GlobalResponse
+ +createUser(CreateUserRequest) GlobalResponse
+ +updateUser(UUID,UpdateUserRequest,Jwt) GlobalResponse
+ +updateRole(UUID,UpdateRole,Jwt) GlobalResponse
+ +deleteUser(UUID,Jwt) ResponseEntity
+ +findById(UUID,Jwt) GlobalResponse
+}
+class TwoFactorController {
+ +setup(Jwt) GlobalResponse
+ +enable(Jwt,TwoFactorCodeRequest) GlobalResponse
+ +disable(Jwt,TwoFactorCodeRequest) GlobalResponse
+}
+class UserImageController {
+ +upload(MultipartFile,Jwt) GlobalResponse
+ +getImage(Jwt) GlobalResponse
+ +getImageFile(Jwt) Resource
+ +delete(Jwt) ResponseEntity
 }
 class AuthService {
- +register(command) User
- +authenticate(email,password) TokenPair
- +refresh(refreshToken) TokenPair
- +logout(refreshToken)
- +validateAccessToken(token) Claims
+ +register(CreateUserRequest) UserResponse
+ +login(LoginRequest) LoginResponse
+ +verifyTwoFactor(String,String) LoginResponse
+ +refresh(String) AuthTokenResponse
+ +logout(String)
+ +logoutAll(UUID)
 }
-class PasswordHasher {
- +hash(rawPassword) String
- +matches(rawPassword,passwordHash) Boolean
+class RefreshTokenService {
+ +createRefreshToken(UUID) String
+ +validateRefreshToken(String) User
+ +revokeRefreshToken(String)
+ +revokeAllUserTokens(UUID)
 }
-class TokenProvider {
- +generateAccessToken(user) String
- +generateRefreshToken(user) String
- +verify(token) Claims
+class TwoFactorService {
+ +setup(UUID) TwoFactorSetupResponse
+ +enable(UUID,String)
+ +disable(UUID,String)
 }
-User "1" *-- "0..*" RefreshToken : owns
-AuthService ..> User : manages
-AuthService ..> PasswordHasher : hashes
-AuthService ..> TokenProvider : issues
+class UserService {
+ +createUser(CreateUserRequest) UserResponse
+ +findAllUsers() List
+ +findUserById(UUID) UserResponse
+ +updateUser(UUID,UpdateUserRequest) UserResponse
+ +updateUserRole(UUID,Role,UUID) UserResponse
+ +deleteUser(UUID,UUID)
+}
+class UserImageService {
+ +upload(UUID,MultipartFile) UserImageResponse
+ +getImage(UUID) UserImageResponse
+ +getImageFile(UUID) Resource
+ +delete(UUID)
+}
+class LocalImageStorageService {
+ +store(MultipartFile) String
+ +load(String) Resource
+ +delete(String)
+}
+class JwtConfig {
+ +rsaPublicKey()
+ +rsaPrivateKey()
+ +jwtEncoder()
+ +jwtDecoder()
+}
+class SecurityConfig {
+ +applicationSecurityFilterChain()
+ +authenticationManager()
+ +passwordEncoder()
+}
+User "1" *-- "0..*" RefreshToken : refreshTokens
+User "1" *-- "0..1" UserImage : profileImage
+AuthController ..> AuthService
+UserController ..> UserService
+TwoFactorController ..> TwoFactorService
+UserImageController ..> UserImageService
+AuthService ..> RefreshTokenService
+AuthService ..> TwoFactorService : CodeVerifier
+UserImageService ..> LocalImageStorageService
+SecurityConfig ..> JwtConfig
+note for AuthController "Code present: register, login, 2FA verify. Refresh/logout controller endpoints are not present in current source."
