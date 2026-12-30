@@ -1,6 +1,6 @@
 # System Design — Plateforme collaborative Scrum
 
-> **Statut : architecture cible.** Le dépôt ne contient pas encore le code applicatif des microservices. Les composants ci-dessous sont une proposition de conception, pas une preuve de déploiement.
+> **Statut : architecture de la plateforme.** Auth Service est versionné avec son Dockerfile et son Docker Compose (Auth Service + MariaDB). Le Gateway est le point d'entrée décrit dans cette architecture ; les autres microservices et leurs routes sont à intégrer et valider au fur et à mesure de leur disponibilité.
 
 ## 1. Objectifs
 Plateforme collaborative multi-entreprise pour gérer les espaces de travail, utilisateurs, rôles, projets Scrum, équipes, tâches et communication. Les priorités sont l'isolation des données par entreprise, la sécurité, la communication temps réel, la résilience et l'évolutivité.
@@ -31,7 +31,6 @@ Plateforme collaborative multi-entreprise pour gérer les espaces de travail, ut
 ## 3. Architecture globale
 
 ~~~mermaid
-%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
 %%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
 flowchart TB
     U[React + TypeScript] --> N[Nginx / TLS]
@@ -197,8 +196,29 @@ Prévoir eventId, version de schéma, idempotence des consommateurs, retry, dead
 ## 9. Résilience et observabilité
 Health checks liveness/readiness, timeouts explicites, retries bornés, circuit breaker, logs structurés avec traceId/correlationId, métriques de latence/taux d'erreur/cache hit ratio/profondeur de queue et traces distribuées. Prévoir sauvegardes PostgreSQL et tests de restauration.
 
-## 10. Déploiement cible
-En local, Docker Compose peut lancer Gateway, services, PostgreSQL, Redis, RabbitMQ et MinIO. En production, exposer uniquement Nginx/Gateway ; garder bases et brokers sur réseau privé. Ne jamais publier Redis, RabbitMQ ou PostgreSQL sur Internet.
+## 10. Déploiement et gestion Docker
+
+### Environnement disponible pour Auth Service
+
+Le fichier auth-service/docker-compose.yaml lance actuellement Auth Service et MariaDB. Depuis le dossier auth-service :
+
+~~~bash
+cp .env.example .env
+# Compléter les identifiants DB dans .env
+docker compose up -d --build
+docker compose ps
+docker compose logs -f
+docker compose restart auth-service
+docker compose down
+~~~
+
+Le mapping par défaut publie Auth Service sur 8081 et MariaDB sur 3306. Si MariaDB locale utilise déjà 3306, modifier uniquement le port hôte, par exemple 3307:3306 ; le nom DNS interne reste mariadb:3306. Le volume mariadb_data conserve les données entre les arrêts.
+
+Ne pas utiliser docker compose down -v sauf si la suppression du volume et des données de développement est intentionnelle.
+
+### Architecture de déploiement cible
+
+À terme, Docker Compose pourra orchestrer Gateway, les microservices, PostgreSQL, Redis, RabbitMQ et MinIO sur des réseaux privés. Cette orchestration globale n'est pas le fichier Compose actuellement versionné. En production, exposer uniquement Nginx/Gateway ; garder bases et brokers sur réseau privé. Ne jamais publier Redis, RabbitMQ ou PostgreSQL sur Internet.
 
 ## 11. Décisions à valider
 - répartition finale Spring Boot / Express.js par microservice ;
