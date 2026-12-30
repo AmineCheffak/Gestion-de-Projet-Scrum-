@@ -15,12 +15,11 @@ Gestion des entreprises et espaces de travail, utilisateurs et permissions, proj
 ## Architecture cible
 Architecture microservices polyglotte : **Spring Boot / Java** et **Express.js / Node.js**, avec **Spring Cloud Gateway** comme API Gateway. Stack complémentaire cible : PostgreSQL, Redis, RabbitMQ, Socket.IO, WebRTC/LiveKit, MinIO, SMTP, Nginx, Docker Compose et GitHub Actions.
 
-> **État actuel du dépôt :** le code de `auth-service` et la documentation sont versionnés. Les autres composants décrits comme « architecture cible » restent des propositions tant que leur code et leur intégration ne sont pas présents et vérifiés.
+> **Architecture :** l'API Gateway est le point d'entrée HTTP de la plateforme et route les requêtes vers les microservices. Le dépôt versionne Auth Service ainsi que son Dockerfile et son Docker Compose pour MariaDB. Les routes des autres microservices représentent les intégrations prévues et doivent être activées avec leurs services.
 
 ## Vue d'architecture
 
 ~~~mermaid
-%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
 %%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
 flowchart LR
   FE[React + TypeScript] --> GW[Spring Cloud Gateway]
@@ -70,5 +69,25 @@ flowchart LR
 - Les réponses privées ne sont jamais mises en cache sans clé tenant/utilisateur et contrôle d'autorisation.
 - Chaque service vérifie les permissions métier et l'isolation multi-tenant.
 
-## Démarrage
-Le dépôt ne contient pas encore les applications Spring Boot/Express.js/React ni leur configuration Docker. Les commandes d'installation et de lancement seront ajoutées avec les projets et leurs fichiers de configuration.
+## Démarrage — Auth Service avec Docker
+
+Depuis la racine du dépôt :
+
+~~~bash
+cd auth-service
+cp .env.example .env
+# Compléter les variables DB_USERNAME, DB_PASSWORD et DB_ROOT_PASSWORD dans .env
+docker compose up -d --build
+docker compose ps
+docker compose logs -f auth-service
+~~~
+
+L'API est exposée sur le port 8081 et MariaDB sur le port 3306. Si 3306 est déjà utilisé sur la machine, modifier le port hôte dans auth-service/docker-compose.yaml (par exemple 3307:3306). L'application dans le réseau Docker continue à joindre MariaDB via mariadb:3306.
+
+Pour arrêter sans supprimer les données :
+
+~~~bash
+docker compose down
+~~~
+
+La documentation détaillée des commandes, du dépannage et du rôle du Gateway est disponible dans [Auth Service — Architecture, API, Gateway, Docker & Tests](docs/auth-service/README.md).
