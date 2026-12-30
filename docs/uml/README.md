@@ -1,6 +1,6 @@
 # UML — Revue et conception de la plateforme
 
-> Les diagrammes sources sont conservés comme références. Les versions corrigées ci-dessous sont des modèles de conception ; elles ne prouvent pas que les fonctionnalités sont implémentées.
+ > Les diagrammes sources sont conservés comme références. Les versions corrigées ci-dessous sont des modèles de conception ; elles ne prouvent pas que les fonctionnalités sont implémentées. La revue statique du code Auth et des modèles de données est disponible dans [Revue technique Auth, MCD/MLD et UML](../reviews/auth-service-and-data-model-review.md).
 
 ## 1. Diagrammes sources reçus
 
@@ -38,11 +38,15 @@ Corrections :
 - Relier les appels à une Meeting et à des participants.
 - Ne conserver Payment que si un paiement transactionnel est confirmé dans le périmètre.
 
-## 4. Diagrammes de classes par microservice
+## 4. Revue de cohérence avec le code Auth
+
+Le diagramme de classes [Auth](class/auth.mmd) est aligné sur les classes persistantes et les services réellement présents. Les séquences [Authentification](sequence/01-authentication.md) et [Profil utilisateur](sequence/12-user-profile.md) distinguent les endpoints présents des méthodes de service dont le mapping HTTP manque encore (refresh/logout). Les autres séquences restent des scénarios cible pour les microservices non implémentés.
+
+## 5. Diagrammes de classes par microservice
 
 Les diagrammes de classes détaillés sont séparés par service dans [UML / Class Diagrams](class/README.md) : Auth, Gestion, Project, Chat, Meeting et Notification.
 
-## 5. MCD global et dictionnaire de données
+## 6. MCD global et dictionnaire de données
 
 Le **MCD global** et les six **MCD par microservice** décrivent les entités métier et leurs associations :
 - [Index des MCD par service](../merice/mcd/README.md)
@@ -60,7 +64,7 @@ Le **MCD global** et les six **MCD par microservice** décrivent les entités m�
 
 Le modèle couvre Auth, Gestion, Project, Chat, Meeting et Notification. Payment est exclu de la V1 conformément au cahier des charges. Les diagrammes sont conceptuels ; les détails SQL, index et contraintes d'implémentation sont définis dans les MLD.
 
-## 6. MLD par microservice
+## 7. MLD par microservice
 
 Les modèles logiques et les tables sont documentés dans [MLD par microservice](../merice/mld/README.md).
 
@@ -75,11 +79,11 @@ Les modèles logiques et les tables sont documentés dans [MLD par microservice]
 
 Chaque service est propriétaire de ses données. Il n'existe aucune clé étrangère entre bases de microservices ; les UUID d'autres services sont des références externes validées par API ou événements.
 
-## 7. Séquences détaillées
+## 8. Séquences détaillées
 
 Le catalogue complet des scénarios et les diagrammes de séquence détaillés sont disponibles dans [Sequence Diagrams](sequence/README.md). Il couvre l'authentification, les organisations, les invitations, les projets, Scrum, les tâches, le chat, les réunions, les notifications et l'administration.
 
-## 8. Séquences métier à couvrir
+## 9. Séquences métier à couvrir
 
 ### Authentification
 1. Le client envoie les identifiants au Gateway.
@@ -102,12 +106,12 @@ Le catalogue complet des scénarios et les diagrammes de séquence détaillés s
 4. Chat émet le message aux seuls membres autorisés.
 5. Notification peut consommer MessageCreated selon les préférences.
 
-## 9. Règles UML
+## 10. Règles UML
 - include : flèche en pointillés du cas principal vers le cas inclus, obligatoire.
 - extend : flèche en pointillés du cas d'extension vers le cas de base, conditionnel.
 - Utiliser alt pour succès/échec, opt pour une étape facultative et loop pour répétition dans les séquences.
 - Une lifeline SMTP est un système externe, distinct de l'acteur Employee.
 - Les diagrammes de séquence montrent les interactions, pas toutes les méthodes des classes.
 
-## 10. Références au cahier des charges
+## 11. Références au cahier des charges
 Le cahier des charges décrit les organisations cibles et l'isolation multi-tenant (pages 3–4), les rôles et niveaux (page 4), les invitations et statuts (page 4), puis le périmètre V1 et les éléments hors périmètre (page 5). Il confirme aussi que le compte personnel reste distinct de l'appartenance à une organisation et que l'historique est conservé après retrait d'accès (page 4).
