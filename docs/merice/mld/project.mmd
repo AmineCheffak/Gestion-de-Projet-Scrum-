@@ -18,6 +18,7 @@ erDiagram
         UUID user_id "External Auth ID"
         VARCHAR project_role
         TIMESTAMPTZ joined_at
+        TIMESTAMPTZ left_at
     }
     SPRINTS {
         UUID id PK
@@ -78,6 +79,17 @@ erDiagram
     PROJECTS ||--o{ TASKS : contains
     SPRINTS ||--o{ SPRINT_BACKLOG_ITEMS : contains
     BACKLOG_ITEMS ||--o{ SPRINT_BACKLOG_ITEMS : selected_into
-    BACKLOG_ITEMS ||--o{ TASKS : decomposes_into
+    BACKLOG_ITEMS o|--o{ TASKS : decomposes_into
     SPRINTS o|--o{ TASKS : schedules
     TASKS ||--o{ TASK_HISTORY : tracks
+
+%% Integrity rules to enforce in SQL migrations and service layer:
+%% UNIQUE(project_id, user_id) on PROJECT_MEMBERS (or a partial unique index for active memberships).
+%% UNIQUE(sprint_id, backlog_item_id) on SPRINT_BACKLOG_ITEMS.
+%% UNIQUE(sprint_id, position) on SPRINT_BACKLOG_ITEMS when positions must be unique per sprint.
+%% CHECK(start_date IS NULL OR end_date IS NULL OR end_date >= start_date) on PROJECTS.
+%% CHECK(end_date >= start_date) on SPRINTS.
+%% TASK.backlog_item_id is nullable: a task may exist without a backlog parent.
+%% If backlog_item_id or sprint_id is set on TASK, its project_id must match TASK.project_id.
+%% A SPRINT_BACKLOG_ITEM's sprint and backlog item must belong to the same project.
+%% assigned_to_user_id must refer to an active PROJECT_MEMBER; validate through service logic (Auth user ID is external).
