@@ -1,6 +1,6 @@
 # System Design — Plateforme collaborative Scrum
 
-> **Statut : architecture cible.** Le dépôt ne contient pas encore le code applicatif des microservices. Les composants ci-dessous sont une proposition de conception, pas une preuve de déploiement.
+> **Statut : architecture cible et état d'implémentation.** Le dépôt contient actuellement le Gateway, Auth Service et Gestion Service. Le frontend React et les services Project, Chat, Meeting et Notification restent à l'état de conception. Les composants et technologies indiqués comme cibles ne doivent pas être considérés comme déjà implémentés.
 
 ## 1. Objectifs
 Plateforme collaborative multi-entreprise pour gérer les espaces de travail, utilisateurs, rôles, projets Scrum, équipes, tâches et communication. Les priorités sont l'isolation des données par entreprise, la sécurité, la communication temps réel, la résilience et l'évolutivité.
@@ -10,10 +10,10 @@ Plateforme collaborative multi-entreprise pour gérer les espaces de travail, ut
 | Domaine | Technologie | Responsabilité |
 |---|---|---|
 | Frontend | React + TypeScript | Interface |
-| API Gateway | Spring Cloud Gateway (Java / WebFlux) | Routage, filtres, CORS et politiques transversales |
+| API Gateway | Spring Cloud Gateway Server WebMVC (implémenté actuellement) | Routage HTTP vers les services backend actuels |
 | Microservices Java | Spring Boot | Services métier Java |
 | Microservices Node.js | Express.js | Services métier Node.js |
-| Données | PostgreSQL | Persistance relationnelle |
+| Données | MariaDB 11.4 (implémenté actuellement) ; PostgreSQL reste une option cible | Persistance relationnelle |
 | ORM Java | Spring Data JPA / Hibernate | Accès aux données des services Java |
 | ORM Node.js | À choisir par service (Prisma ou Sequelize, par exemple) | Accès aux données des services Express |
 | Cache | Redis | Cache de lecture, rate limiting, données temporaires |
@@ -31,7 +31,6 @@ Plateforme collaborative multi-entreprise pour gérer les espaces de travail, ut
 ## 3. Architecture globale
 
 ~~~mermaid
-%%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
 %%{init: {'theme':'dark','themeVariables': {'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#8b949e','lineColor':'#8b949e','secondaryColor':'#21262d','secondaryTextColor':'#e6edf3','secondaryBorderColor':'#8b949e','tertiaryColor':'#161b22','tertiaryTextColor':'#e6edf3','tertiaryBorderColor':'#8b949e','mainBkg':'#161b22','nodeBorder':'#8b949e','clusterBkg':'#111820','clusterBorder':'#8b949e','edgeLabelBackground':'#21262d','fontFamily':'Inter, Segoe UI, sans-serif'}}}%%
 flowchart TB
     U[React + TypeScript] --> N[Nginx / TLS]
@@ -83,6 +82,8 @@ Réunions Scrum, sessions audio/vidéo, participants et partage d'écran via Liv
 Notifications applicatives, consommation des événements RabbitMQ, e-mails SMTP et préférences utilisateur.
 
 ## 5. API Gateway — Spring Cloud Gateway
+
+**État actuel :** le dépôt utilise Spring Cloud Gateway Server WebMVC, avec des routes locales vers Auth Service (`8081`) et Gestion Service (`8082`) et une configuration Docker dédiée. Les filtres et services décrits ci-dessous sont des responsabilités cibles à implémenter progressivement, pas des fonctionnalités toutes déjà disponibles.
 
 Le Gateway est le point d'entrée du frontend. Il ne porte pas la logique métier des entreprises, projets ou conversations.
 
