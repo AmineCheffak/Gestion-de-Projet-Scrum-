@@ -31,7 +31,7 @@ Organization, Membership, and Invitation management microservice for the Axora p
 
 - **Framework**: Spring Boot 4.0.11
 - **Language**: Java 21
-- **Security**: Spring Security 6, OAuth2 Resource Server (JWT validation)
+- **Security**: Spring Security (version managed by Spring Boot), OAuth2 Resource Server (JWT validation)
 - **Database**: MariaDB with Spring Data JPA / Hibernate
 - **Messaging**: RabbitMQ with Spring AMQP
 - **Build**: Maven
@@ -44,11 +44,11 @@ Organization, Membership, and Invitation management microservice for the Axora p
 |----------|---------|-------------|
 | `DB_URL` | `jdbc:mariadb://localhost:3306/gestion_db` | Database connection URL |
 | `DB_USERNAME` | `gestion_user` | Database username |
-| `DB_PASSWORD` | `gestion_user123!` | Database password |
+| `DB_PASSWORD` | `Required; no default` | Database password |
 | `SPRING_RABBITMQ_HOST` | `localhost` | RabbitMQ host |
 | `SPRING_RABBITMQ_PORT` | `5672` | RabbitMQ port |
 | `SPRING_RABBITMQ_USERNAME` | `axora` | RabbitMQ username |
-| `SPRING_RABBITMQ_PASSWORD` | `axora123` | RabbitMQ password |
+| `SPRING_RABBITMQ_PASSWORD` | `Required; no default` | RabbitMQ password |
 
 ### RSA Public Key
 
@@ -72,7 +72,7 @@ The service uses Auth Service's public key for JWT validation. Located at `src/m
 |--------|----------|-------------|------|---------------|
 | POST | `/api/v1/organizations/{orgId}/members` | Add member | JWT | OWNER or ADMIN of org |
 | GET | `/api/v1/organizations/{orgId}/members` | List members | JWT | Member of organization |
-| PATCH | `/api/v1/organizations/{orgId}/members/{id}/role` | Update member role | JWT | OWNER or ADMIN of org |
+| PATCH | `/api/v1/organizations/{organizationId}/members/{membershipId}/role?role=ADMIN` | Update member role | JWT | Authorization checked by the service |
 | DELETE | `/api/v1/organizations/{orgId}/members/{id}` | Remove member | JWT | OWNER or ADMIN of org |
 
 ### Invitations
@@ -130,6 +130,8 @@ The service uses Auth Service's public key for JWT validation. Located at `src/m
 
 ## Running Locally
 
+For the complete local stack, use the root-level Docker Compose configuration described in the [main README](../README.md). Copy the root `.env.example` to `.env` and provide your own credentials before starting the stack.
+
 ### Prerequisites
 
 - Java 21+
@@ -142,7 +144,7 @@ The service uses Auth Service's public key for JWT validation. Located at `src/m
 
 ```sql
 CREATE DATABASE gestion_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'gestion_user'@'%' IDENTIFIED BY 'gestion_user123!';
+CREATE USER 'gestion_user'@'%' IDENTIFIED BY 'CHANGE_ME_GESTION_PASSWORD';
 GRANT ALL PRIVILEGES ON gestion_db.* TO 'gestion_user'@'%';
 FLUSH PRIVILEGES;
 ```
@@ -151,7 +153,7 @@ FLUSH PRIVILEGES;
 
 ```bash
 # Same as Auth Service - uses same connection
-rabbitmqctl add_user axora axora123
+rabbitmqctl add_user axora CHANGE_ME_RABBITMQ_PASSWORD
 rabbitmqctl set_user_tags axora administrator
 rabbitmqctl set_permissions -p / axora ".*" ".*" ".*"
 ```
@@ -218,10 +220,8 @@ src/main/java/com/axora/gestion/
 ├── dto/              # Data Transfer Objects
 ├── entity/           # JPA entities
 ├── event/            # Domain events (shared with Auth)
-├── mapper/           # Entity-DTO mappers
 ├── repository/       # Spring Data repositories
 ├── response/         # Standardized API responses
-├── security/         # Organization authorization service
 ├── service/          # Business logic
 └── GestionServiceApplication.java
 ```
