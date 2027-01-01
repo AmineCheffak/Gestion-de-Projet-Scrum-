@@ -17,10 +17,8 @@ The API Gateway is the single HTTP entry point for the current AXORA backend. It
 | `auth-service-auth` | `/api/v1/auth/**` | `http://localhost:8081` locally; `http://auth-service:8081` in Docker |
 | `auth-service-users` | `/api/v1/users/**` | Auth Service |
 | `gestion-service-organizations` | `/api/v1/organizations/**` | `http://localhost:8082` locally; `http://gestion-service:8082` in Docker |
-| `auth-actuator` | `/auth/actuator/**` | Auth Service actuator route |
-| `gestion-actuator` | `/gestion/actuator/**` | Gestion Service actuator route |
 
-The Gateway forwards the original request paths. It does not currently define routes for Project, Chat, Meeting, or Notification services.
+The Gateway forwards the original request paths. It does not currently define routes for Project, Chat, Meeting, or Notification services. Actuator pass-through routes are not documented as health checks because the current service dependencies do not include Spring Boot Actuator.
 
 ## Run locally
 
@@ -47,9 +45,6 @@ The root Compose file activates the `docker` profile. Docker-specific service ho
 ## Quick checks
 
 ```bash
-# Gateway health
-curl http://localhost:8080/actuator/health
-
 # Test routing to Auth Service (replace with valid request data)
 curl -i -X POST http://localhost:8080/api/v1/auth/login \
   -H "Content-Type: application/json" \
