@@ -1,0 +1,67 @@
+name: Backend CI and Production Promotion
+
+on:
+  push:
+    branches:
+      - development
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: axora-development-promotion
+  cancel-in-progress: false
+
+jobs:
+  backend-tests:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run all backend tests
+        run: mvn -B -ntp clean verify
+
+  promote-to-production:
+    name: Merge development into main
+    runs-on: ubuntu-latest
+    needs: backend-tests
+    if: success()
+
+    steps:
+      - name: Create and merge production pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          AHEAD=$(gh api "repos/${GH_REPO}/compare/main...development" --jq '.ahead_by')
+
+          if [ "$AHEAD" -eq 0 ]; then
+            echo "development has no new commits to promote."
+            exit 0
+          fi
+
+          PR_NUMBER=$(gh pr list --repo "$GH_REPO" --state open --base main --head development --json number --jq '.[0].number')
+
+          if [ -z "$PR_NUMBER" ]; then
+            PR_URL=$(gh pr create \
+              --repo "$GH_REPO" \
+              --base main \
+              --head development \
+              --title "chore: promote development to production" \
+              --body "Automated promotion from development to main after all backend tests passed.")
+            PR_NUMBER="${PR_URL##*/}"
+          fi
+
+          gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --merge
