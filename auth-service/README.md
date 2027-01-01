@@ -29,7 +29,7 @@ Authentication and Authorization microservice for the Axora platform. Provides u
 
 - **Framework**: Spring Boot 4.0.11
 - **Language**: Java 21
-- **Security**: Spring Security 6, OAuth2 Resource Server, Spring Authorization Server
+- **Security**: Spring Security (version managed by Spring Boot), OAuth2 Resource Server, Spring Authorization Server
 - **Database**: MariaDB with Spring Data JPA / Hibernate
 - **Messaging**: RabbitMQ with Spring AMQP
 - **Build**: Maven
@@ -41,21 +41,23 @@ Authentication and Authorization microservice for the Axora platform. Provides u
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `DB_URL` | `jdbc:mariadb://localhost:3306/auth_db` | Database connection URL |
-| `DB_USERNAME` | `auth_user` | Database username |
-| `DB_PASSWORD` | `auth_user123456789` | Database password |
+| `DB_USERNAME` | Required; no default | Database username |
+| `DB_PASSWORD` | `Required; no default` | Database password |
 | `SPRING_RABBITMQ_HOST` | `localhost` | RabbitMQ host |
 | `SPRING_RABBITMQ_PORT` | `5672` | RabbitMQ port |
-| `SPRING_RABBITMQ_USERNAME` | `axora` | RabbitMQ username |
-| `SPRING_RABBITMQ_PASSWORD` | `axora123` | RabbitMQ password |
-| `APP_JWT_REFRESH_TOKEN_EXPIRATION` | `604800` | Refresh token expiration (seconds) |
+| `SPRING_RABBITMQ_USERNAME` | Required; no default | RabbitMQ username |
+| `SPRING_RABBITMQ_PASSWORD` | `Required; no default` | RabbitMQ password |
+
 
 ### RSA Keys
 
-Keys are located in `src/main/resources/keys/`:
-- `private.pem` - PKCS#8 private key (used for signing tokens)
-- `public.pem` - X.509 public key (used for verification, shared with other services)
+The JWT refresh-token lifetime is currently configured in `application.yaml` (604800 seconds, or 7 days).
 
-**Important**: Never commit real production keys. Use environment-specific keys.
+Keys are located in `src/main/resources/keys/`:
+- `private.pem` - local PKCS#8 signing key; provision it securely and keep it out of Git.
+- `public.pem` - X.509 verification key shared with services that validate Auth Service tokens.
+
+**Important:** The private key is intentionally not stored in this public repository. Never commit private keys or production secrets.
 
 ## API Endpoints
 
@@ -76,9 +78,10 @@ Keys are located in `src/main/resources/keys/`:
 |--------|----------|-------------|------|
 | GET | `/api/v1/users/me` | Get current user profile | JWT |
 | GET | `/api/v1/users` | List all users | JWT (Admin) |
-| POST | `/api/v1/users` | Create user | JWT (Admin) |
+| POST | `/api/v1/users` | Create user | JWT (see service security rules) |
 | PUT | `/api/v1/users/{id}` | Update user | JWT (own/Admin) |
 | DELETE | `/api/v1/users/{id}` | Delete user | JWT (Admin) |
+| GET | `/api/v1/users/{id}` | Get user by ID | JWT (own/Admin) |
 
 ## JWT Token Structure
 
@@ -111,18 +114,20 @@ Keys are located in `src/main/resources/keys/`:
 
 ## Running Locally
 
+For the complete local stack, use the root-level Docker Compose configuration described in the [main README](../README.md). Copy `.env.example` to `.env` at the repository root and provide your own credentials before starting the stack.
+
 ### Prerequisites
 
 - Java 21+
 - Maven 3.9+
-- MariaDB 11+
-- RabbitMQ 3.12+
+- MariaDB 11.4+
+- RabbitMQ 4+
 
 ### Database Setup
 
 ```sql
 CREATE DATABASE auth_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'auth_user'@'%' IDENTIFIED BY 'auth_user123456789';
+CREATE USER 'auth_user'@'%' IDENTIFIED BY 'CHANGE_ME_AUTH_PASSWORD';
 GRANT ALL PRIVILEGES ON auth_db.* TO 'auth_user'@'%';
 FLUSH PRIVILEGES;
 ```
@@ -131,7 +136,7 @@ FLUSH PRIVILEGES;
 
 ```bash
 # Create user and vhost
-rabbitmqctl add_user axora axora123
+rabbitmqctl add_user axora CHANGE_ME_RABBITMQ_PASSWORD
 rabbitmqctl set_user_tags axora administrator
 rabbitmqctl set_permissions -p / axora ".*" ".*" ".*"
 ```
