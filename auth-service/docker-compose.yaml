@@ -4,10 +4,10 @@ services:
     container_name: axora-mariadb
     restart: unless-stopped
     environment:
-      MARIADB_ROOT_PASSWORD: root_password
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
       MARIADB_DATABASE: auth_db
       MARIADB_USER: auth_user
-      MARIADB_PASSWORD: auth_user123456789
+      MARIADB_PASSWORD: ${AUTH_DB_PASSWORD}
     ports:
       - "3306:3306"
     volumes:
@@ -25,7 +25,7 @@ services:
     restart: unless-stopped
     environment:
       RABBITMQ_DEFAULT_USER: axora
-      RABBITMQ_DEFAULT_PASS: axora123
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -51,11 +51,11 @@ services:
     environment:
       DB_URL: jdbc:mariadb://mariadb:3306/auth_db?useSSL=false&serverTimezone=UTC
       DB_USERNAME: auth_user
-      DB_PASSWORD: auth_user123456789
+      DB_PASSWORD: ${AUTH_DB_PASSWORD}
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: axora
-      SPRING_RABBITMQ_PASSWORD: axora123
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       SERVER_PORT: 8081
     ports:
       - "8081:8081"
@@ -76,7 +76,7 @@ services:
     environment:
       DB_URL: jdbc:mariadb://mariadb:3306/gestion_db
       DB_USERNAME: gestion_user
-      DB_PASSWORD: gestion_user123!
+      DB_PASSWORD: ${GESTION_DB_PASSWORD}
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: axora
