@@ -43,11 +43,11 @@ Organization, Membership, and Invitation management microservice for the Axora p
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `DB_URL` | `jdbc:mariadb://localhost:3306/gestion_db` | Database connection URL |
-| `DB_USERNAME` | `gestion_user` | Database username |
+| `DB_USERNAME` | Required; no default | Database username |
 | `DB_PASSWORD` | `Required; no default` | Database password |
 | `SPRING_RABBITMQ_HOST` | `localhost` | RabbitMQ host |
 | `SPRING_RABBITMQ_PORT` | `5672` | RabbitMQ port |
-| `SPRING_RABBITMQ_USERNAME` | `axora` | RabbitMQ username |
+| `SPRING_RABBITMQ_USERNAME` | Required; no default | RabbitMQ username |
 | `SPRING_RABBITMQ_PASSWORD` | `Required; no default` | RabbitMQ password |
 
 ### RSA Public Key
@@ -136,8 +136,8 @@ For the complete local stack, use the root-level Docker Compose configuration de
 
 - Java 21+
 - Maven 3.9+
-- MariaDB 11+
-- RabbitMQ 3.12+
+- MariaDB 11.4+
+- RabbitMQ 4+
 - Auth Service running (for JWT validation)
 
 ### Database Setup
