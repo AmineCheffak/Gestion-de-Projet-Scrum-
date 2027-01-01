@@ -95,7 +95,7 @@ Responsabilités :
 - cache uniquement pour les lectures explicitement éligibles, via Redis et un filtre/une couche de cache configurée ;
 - aucune exposition directe des bases de données ou du broker au frontend.
 
-Spring Cloud Gateway est réactif (WebFlux). Éviter d'y ajouter des dépendances bloquantes ou une pile Spring MVC. Les appels aux services doivent être configurés avec des timeouts et une gestion d'erreurs explicites.
+L'implémentation actuelle utilise Spring Cloud Gateway Server WebMVC. Ne pas décrire cette version comme une passerelle WebFlux. Si une migration vers WebFlux est décidée ultérieurement, aligner les dépendances, les filtres et le modèle d'exécution avant de la documenter comme réalisée. Les appels aux services doivent être configurés avec des timeouts et une gestion d'erreurs explicites.
 
 ### Routes proposées
 
