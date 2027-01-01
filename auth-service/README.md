@@ -41,15 +41,17 @@ Authentication and Authorization microservice for the Axora platform. Provides u
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `DB_URL` | `jdbc:mariadb://localhost:3306/auth_db` | Database connection URL |
-| `DB_USERNAME` | `auth_user` | Database username |
+| `DB_USERNAME` | Required; no default | Database username |
 | `DB_PASSWORD` | `Required; no default` | Database password |
 | `SPRING_RABBITMQ_HOST` | `localhost` | RabbitMQ host |
 | `SPRING_RABBITMQ_PORT` | `5672` | RabbitMQ port |
-| `SPRING_RABBITMQ_USERNAME` | `axora` | RabbitMQ username |
+| `SPRING_RABBITMQ_USERNAME` | Required; no default | RabbitMQ username |
 | `SPRING_RABBITMQ_PASSWORD` | `Required; no default` | RabbitMQ password |
-| `APP_JWT_REFRESH_TOKEN_EXPIRATION` | `604800` | Refresh token expiration (seconds) |
+
 
 ### RSA Keys
+
+The JWT refresh-token lifetime is currently configured in `application.yaml` (604800 seconds, or 7 days).
 
 Keys are located in `src/main/resources/keys/`:
 - `private.pem` - local PKCS#8 signing key; provision it securely and keep it out of Git.
@@ -118,8 +120,8 @@ For the complete local stack, use the root-level Docker Compose configuration de
 
 - Java 21+
 - Maven 3.9+
-- MariaDB 11+
-- RabbitMQ 3.12+
+- MariaDB 11.4+
+- RabbitMQ 4+
 
 ### Database Setup
 
