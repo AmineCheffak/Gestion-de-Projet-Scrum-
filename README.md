@@ -167,8 +167,8 @@ The Gateway listens on `http://localhost:8080`.
 | POST | `/api/v1/auth/refresh` | Auth Service |
 | POST | `/api/v1/auth/logout` | Auth Service |
 | POST | `/api/v1/auth/2fa/verify` | Auth Service |
-| `/api/v1/users/**` | Auth Service | User profile and administration |
-| `/api/v1/organizations/**` | Gestion Service | Organizations, memberships, invitations |
+| ALL | `/api/v1/users/**` | Auth Service | User profile and administration |
+| ALL | `/api/v1/organizations/**` | Gestion Service | Organizations, memberships, invitations |
 
 The route table reflects the current Gateway configuration. Endpoints for planned services are not available yet.
 
