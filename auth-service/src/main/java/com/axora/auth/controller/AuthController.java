@@ -1,7 +1,9 @@
 package com.axora.auth.controller;
 
+import com.axora.auth.dto.auth.AuthTokenResponse;
 import com.axora.auth.dto.auth.LoginRequest;
 import com.axora.auth.dto.auth.LoginResponse;
+import com.axora.auth.dto.auth.RefreshTokenRequest;
 import com.axora.auth.dto.auth.TwoFactorVerifyRequest;
 import com.axora.auth.dto.user.CreateUserRequest;
 import com.axora.auth.dto.user.UserResponse;
@@ -13,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -65,6 +69,49 @@ public class AuthController {
 
         return ResponseEntity.ok(
                 new GlobalResponse<>(response)
+        );
+    }
+
+    // REFRESH TOKEN
+
+    @PostMapping("/refresh")
+    public ResponseEntity<GlobalResponse<AuthTokenResponse>> refresh(
+            @Valid @RequestBody RefreshTokenRequest request
+    ) {
+
+        AuthTokenResponse response = authService.refresh(request.refreshToken());
+
+        return ResponseEntity.ok(
+                new GlobalResponse<>(response)
+        );
+    }
+
+    // LOGOUT
+
+    @PostMapping("/logout")
+    public ResponseEntity<GlobalResponse<Void>> logout(
+            @Valid @RequestBody RefreshTokenRequest request
+    ) {
+
+        authService.logout(request.refreshToken());
+
+        return ResponseEntity.ok(
+                new GlobalResponse<>(null)
+        );
+    }
+
+    // LOGOUT ALL (requires authentication)
+
+    @PostMapping("/logout/all")
+    public ResponseEntity<GlobalResponse<Void>> logoutAll(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        String userId = jwt.getSubject();
+        authService.logoutAll(java.util.UUID.fromString(userId));
+
+        return ResponseEntity.ok(
+                new GlobalResponse<>(null)
         );
     }
 }

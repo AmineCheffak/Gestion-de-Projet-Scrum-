@@ -24,6 +24,8 @@ import com.axora.auth.dto.user.UserResponse;
 import com.axora.auth.entity.Role;
 import com.axora.auth.entity.User;
 import com.axora.auth.entity.UserStatus;
+import com.axora.auth.service.UserEventPublisher;
+import com.axora.auth.service.UserService;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -58,6 +60,12 @@ class AuthServiceTest {
     @Mock
     private CodeVerifier codeVerifier;
 
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private UserEventPublisher userEventPublisher;
+
     @InjectMocks
     private AuthService authService;
 
@@ -86,14 +94,19 @@ class AuthServiceTest {
         savedUser.setRole(Role.USER);
         savedUser.setStatus(UserStatus.ACTIVE);
 
-        when(userRepository.existsByEmail("john@example.com"))
-                .thenReturn(false);
+        UserResponse expectedResponse = new UserResponse(
+                savedUser.getId(),
+                savedUser.getFirstName(),
+                savedUser.getLastName(),
+                savedUser.getEmail(),
+                savedUser.getRole(),
+                savedUser.getStatus(),
+                savedUser.getCreatedAt(),
+                savedUser.getUpdatedAt()
+        );
 
-        when(passwordEncoder.encode("Password123!"))
-                .thenReturn("encoded-password");
-
-        when(userRepository.save(any(User.class)))
-                .thenReturn(savedUser);
+        when(userService.createUser(any(CreateUserRequest.class)))
+                .thenReturn(expectedResponse);
 
         UserResponse response = authService.register(request);
 
@@ -102,9 +115,7 @@ class AuthServiceTest {
         assertEquals(Role.USER, response.role());
         assertEquals(UserStatus.ACTIVE, response.status());
 
-        verify(userRepository).existsByEmail("john@example.com");
-        verify(passwordEncoder).encode("Password123!");
-        verify(userRepository).save(any(User.class));
+        verify(userService).createUser(any(CreateUserRequest.class));
     }
 
     @Test
@@ -118,15 +129,15 @@ class AuthServiceTest {
                 "Password123!"
         );
 
-        when(userRepository.existsByEmail("john@example.com"))
-                .thenReturn(true);
+        when(userService.createUser(any(CreateUserRequest.class)))
+                .thenThrow(CustomResponseException.resourceAlreadyExists("Email is already registered"));
 
         assertThrows(
                 CustomResponseException.class,
                 () -> authService.register(request)
         );
 
-        verify(userRepository).existsByEmail("john@example.com");
+        verify(userService).createUser(any(CreateUserRequest.class));
 
         verify(userRepository, never())
                 .save(any(User.class));

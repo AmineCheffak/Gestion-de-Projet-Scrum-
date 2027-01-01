@@ -1,0 +1,11 @@
+AXORA GESTION SERVICE TEST REPORT
+=============================================
+
+PASSED | Login
+  JWT token received
+FAILED | Create Organization
+  HTTP 403: {"data":null,"errors":[{"message":"You are not a member of this organization"}],"status":"error"}
+
+TOTAL: 2
+PASSED: 1
+FAILED: 1

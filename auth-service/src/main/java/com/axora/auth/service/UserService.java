@@ -1,16 +1,16 @@
 package com.axora.auth.service;
 
+import lombok.extern.slf4j.Slf4j;
 import com.axora.auth.dto.user.CreateUserRequest;
 import com.axora.auth.dto.user.UpdateUserRequest;
 import com.axora.auth.dto.user.UserResponse;
 import com.axora.auth.entity.Role;
 import com.axora.auth.entity.User;
 import com.axora.auth.entity.UserStatus;
+import com.axora.auth.event.UserRegisteredEvent;
 import com.axora.auth.repository.UserRepository;
 import com.axora.auth.response.CustomResponseException;
-
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -26,6 +27,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserEventPublisher userEventPublisher;
 
     // =========================
     // CREATE USER
@@ -56,6 +58,21 @@ public class UserService {
 
         User savedUser = userRepository.save(user);
 
+        // Publish UserRegisteredEvent
+        UserRegisteredEvent event = new UserRegisteredEvent(
+                savedUser.getId(),
+                savedUser.getEmail(),
+                savedUser.getFirstName(),
+                savedUser.getLastName(),
+                savedUser.getCreatedAt()
+        );
+
+        log.info("Preparing to publish UserRegisteredEvent for user: {}",
+                savedUser.getId());
+
+        userEventPublisher.publishUserRegistered(event);
+
+        log.info("UserRegisteredEvent publishing method completed");
         return toResponse(savedUser);
     }
 
@@ -116,14 +133,22 @@ public class UserService {
     // UPDATE USER ROLE
     // =========================
 
-    public UserResponse updateUserRole(UUID id, Role role, UUID authenticatedAdminId) {
+    public UserResponse updateUserRole(
+            UUID id,
+            Role role,
+            UUID authenticatedAdminId
+    ) {
 
         if (id.equals(authenticatedAdminId)) {
-            throw new AccessDeniedException("You cannot change your own role");
+            throw new AccessDeniedException(
+                    "You cannot change your own role"
+            );
         }
 
         if (role == null) {
-            throw CustomResponseException.badRequest("Role cannot be null");
+            throw CustomResponseException.badRequest(
+                    "Role cannot be null"
+            );
         }
 
         User user = getUserOrThrow(id);

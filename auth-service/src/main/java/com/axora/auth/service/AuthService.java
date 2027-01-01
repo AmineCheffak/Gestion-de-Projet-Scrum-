@@ -51,7 +51,7 @@ public class AuthService {
     private static final long CHALLENGE_TOKEN_EXPIRATION = 300;
     @Value("${app.jwt.refresh-token-expiration:604800}")
     private long refreshTokenExpiration;
-
+    private final UserService userService;
 
     // =========================
     // REGISTER
@@ -62,50 +62,53 @@ public class AuthService {
         String email = request.email().trim().toLowerCase();
 
         if (email.isBlank()) {
-            throw CustomResponseException.badRequest("Email cannot be blank");
+            throw CustomResponseException.badRequest(
+                    "Email cannot be blank"
+            );
         }
 
         if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
-            throw CustomResponseException.badRequest("Invalid email format");
+            throw CustomResponseException.badRequest(
+                    "Invalid email format"
+            );
         }
+
         if (request.password() == null
                 || request.password().length() < 8
                 || request.password().length() > 100) {
+
             throw CustomResponseException.badRequest(
                     "Password must contain between 8 and 100 characters"
             );
         }
+
         if (request.lastName() == null || request.lastName().isBlank()) {
-            throw CustomResponseException.badRequest("Last name is required");
+            throw CustomResponseException.badRequest(
+                    "Last name is required"
+            );
         }
+
         if (request.firstName() == null || request.firstName().isBlank()) {
-            throw CustomResponseException.badRequest("First name is required");
+            throw CustomResponseException.badRequest(
+                    "First name is required"
+            );
         }
+
         if (request.firstName().length() > 100) {
             throw CustomResponseException.badRequest(
                     "First name must not exceed 100 characters"
             );
         }
-        if (userRepository.existsByEmail(email)) {
-            throw CustomResponseException.resourceAlreadyExists(
-                    "Email is already registered"
-            );
-        }
 
-        User user = new User();
+        CreateUserRequest normalizedRequest = new CreateUserRequest(
+                request.firstName().trim(),
+                request.lastName().trim(),
+                email,
+                request.password()
+        );
 
-        user.setFirstName(request.firstName().trim());
-        user.setLastName(request.lastName().trim());
-        user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setRole(Role.USER);
-        user.setStatus(UserStatus.ACTIVE);
-
-        User savedUser = userRepository.save(user);
-
-        return toResponse(savedUser);
+        return userService.createUser(normalizedRequest);
     }
-
 
     // =========================
     // LOGIN
